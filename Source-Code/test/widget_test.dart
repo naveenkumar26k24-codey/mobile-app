@@ -159,6 +159,87 @@ void main() {
     );
   });
 
+  testWidgets('citizen registration validates and shows local success dialog',
+      (tester) async {
+    await tester.view.setPhysicalSize(const Size(390, 844));
+    await tester.view.setDevicePixelRatio(1);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: const RoleLoginScreen(role: SignalSyncRole.citizen),
+        onGenerateRoute: (settings) => AppRoutes.onGenerateRoute(
+          settings: settings,
+          themeMode: ThemeMode.system,
+          onThemeModeChanged: (_) {},
+        ),
+      ),
+    );
+
+    await tester.ensureVisible(find.text('Create account'));
+    await tester.tap(find.text('Create account'));
+    await tester.pumpAndSettle();
+    expect(find.text('Create your citizen account'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Create account').last);
+    await tester.tap(find.text('Create account').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Enter your name.'), findsOneWidget);
+    expect(find.text('Enter your email address.'), findsOneWidget);
+    expect(find.text('Enter your phone number.'), findsOneWidget);
+    expect(find.text('Create a password.'), findsOneWidget);
+    expect(find.text('Confirm your password.'), findsOneWidget);
+
+    final invalidValues = <String, String>{
+      'registration-name': 'Taylor Citizen',
+      'registration-email': 'not-an-email',
+      'registration-phone': '123',
+      'registration-password': 'short',
+      'registration-confirm-password': 'different',
+    };
+    for (final entry in invalidValues.entries) {
+      final field = find.byKey(ValueKey(entry.key));
+      await tester.ensureVisible(field);
+      await tester.enterText(field, entry.value);
+    }
+    await tester.ensureVisible(find.text('Create account').last);
+    await tester.tap(find.text('Create account').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Enter a valid email address.'), findsOneWidget);
+    expect(
+      find.text('Enter a phone number with 10 to 15 digits.'),
+      findsOneWidget,
+    );
+    expect(find.text('Use at least 8 characters.'), findsOneWidget);
+    expect(find.text('Passwords do not match.'), findsOneWidget);
+
+    final values = <String, String>{
+      'registration-name': 'Taylor Citizen',
+      'registration-email': 'taylor@example.org',
+      'registration-phone': '+1 (415) 555-0132',
+      'registration-password': 'SafeSignal123',
+      'registration-confirm-password': 'SafeSignal123',
+    };
+    for (final entry in values.entries) {
+      final field = find.byKey(ValueKey(entry.key));
+      await tester.ensureVisible(field);
+      await tester.enterText(field, entry.value);
+    }
+
+    await tester.ensureVisible(find.text('Create account').last);
+    await tester.tap(find.text('Create account').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Registration complete'), findsOneWidget);
+    expect(
+      find.text(
+        'Your details passed the form checks. This frontend demo does not create an account or send your information.',
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('compact Android layout uses bottom navigation bar',
       (tester) async {
     await tester.view.setPhysicalSize(const Size(390, 844));

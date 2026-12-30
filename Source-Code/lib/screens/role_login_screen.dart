@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/signal_sync_role.dart';
+import '../routes/app_routes.dart';
 import '../themes/app_spacing.dart';
 import '../widgets/signal_sync_logo.dart';
 
@@ -194,6 +195,25 @@ class _RoleLoginScreenState extends State<RoleLoginScreen> {
                     ),
                   ),
                   const SizedBox(height: AppSpacing.large),
+                  if (widget.role == SignalSyncRole.citizen) ...[
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          'New to SignalSync?',
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: colors.onSurfaceVariant,
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: () => Navigator.of(context)
+                              .pushNamed(AppRoutes.citizenRegistration),
+                          child: const Text('Create account'),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.small),
+                  ],
                   Text(
                     'Frontend preview · No account data is sent',
                     textAlign: TextAlign.center,

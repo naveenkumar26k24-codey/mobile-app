@@ -46,6 +46,7 @@ lib/
     app_routes.dart
   screens/
     activity_screen.dart
+    citizen_registration_screen.dart
     dashboard_screen.dart
     devices_screen.dart
     onboarding_screen.dart
@@ -93,7 +94,9 @@ The app starts at `/` (`AppRoutes.splash`), which automatically opens
 `/welcome`. The welcome screen links to the illustrated `/onboarding` flow and `/login` role
 selection. Citizens, traffic authorities, and maintenance teams each get a
 role-specific login screen (`/login/citizen`, `/login/traffic-authority`, or
-`/login/maintenance-team`). Completing or skipping onboarding opens
+`/login/maintenance-team`). Citizen login links to `/register/citizen`, which
+validates a frontend-only registration form and shows a demo success dialog.
+Completing or skipping onboarding opens
 `AppRoutes.home` (`/home`). Direct named routes are also available for
 `/overview`, `/devices`, `/activity`, and `/settings`.
 

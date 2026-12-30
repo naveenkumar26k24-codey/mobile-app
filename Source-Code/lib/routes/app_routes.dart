@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/signal_sync_role.dart';
 import '../screens/activity_screen.dart';
+import '../screens/citizen_registration_screen.dart';
 import '../screens/dashboard_screen.dart';
 import '../screens/devices_screen.dart';
 import '../screens/onboarding_screen.dart';
@@ -20,6 +21,7 @@ abstract final class AppRoutes {
   static const citizenLogin = '/login/citizen';
   static const trafficAuthorityLogin = '/login/traffic-authority';
   static const maintenanceTeamLogin = '/login/maintenance-team';
+  static const citizenRegistration = '/register/citizen';
   static const home = '/home';
   static const overview = '/overview';
   static const devices = '/devices';
@@ -56,6 +58,7 @@ abstract final class AppRoutes {
           AppRoutes.maintenanceTeamLogin => const RoleLoginScreen(
               role: SignalSyncRole.maintenanceTeam,
             ),
+          AppRoutes.citizenRegistration => const CitizenRegistrationScreen(),
           AppRoutes.home => SignalSyncShell(
             themeMode: themeMode,
             onThemeModeChanged: onThemeModeChanged,

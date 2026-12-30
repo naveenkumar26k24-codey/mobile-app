@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/signal_sync_role.dart';
 import '../screens/activity_screen.dart';
+import '../screens/authority_report_management_screen.dart';
 import '../screens/camera_capture_screen.dart';
 import '../screens/citizen_registration_screen.dart';
 import '../screens/dashboard_screen.dart';
@@ -35,6 +36,7 @@ abstract final class AppRoutes {
   static const cameraCapture = '/capture-signal-photo';
   static const locationSelection = '/select-signal-location';
   static const trafficAuthorityDashboard = '/traffic-authority-dashboard';
+  static const authorityReportManagement = '/traffic-authority/reports';
 
   static String loginForRole(SignalSyncRole role) => switch (role) {
         SignalSyncRole.citizen => citizenLogin,
@@ -87,6 +89,8 @@ abstract final class AppRoutes {
           AppRoutes.trafficSignalReport => const TrafficSignalReportScreen(),
           AppRoutes.trafficAuthorityDashboard =>
             const TrafficAuthorityDashboardScreen(),
+          AppRoutes.authorityReportManagement =>
+            const AuthorityReportManagementScreen(),
           AppRoutes.cameraCapture => const CameraCaptureScreen(),
           AppRoutes.locationSelection => const LocationSelectionScreen(),
           _ => const _NotFoundScreen(),

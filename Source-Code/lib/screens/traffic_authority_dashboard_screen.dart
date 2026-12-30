@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../dummy_data/signal_sync_data.dart';
 import '../models/authority_report.dart';
+import '../routes/app_routes.dart';
 import '../themes/app_colors.dart';
 import '../themes/app_spacing.dart';
 import '../widgets/metric_card.dart';
@@ -164,11 +165,11 @@ class TrafficAuthorityDashboardScreen extends StatelessWidget {
                     style: theme.textTheme.titleLarge,
                   ),
                 ),
-                Text(
-                  'Latest ${math.min(5, reports.length)} of $totalReports',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: colors.onSurfaceVariant,
-                  ),
+                TextButton.icon(
+                  onPressed: () => Navigator.of(context)
+                      .pushNamed(AppRoutes.authorityReportManagement),
+                  icon: const Icon(Icons.manage_search_rounded),
+                  label: const Text('Manage reports'),
                 ),
               ],
             ),

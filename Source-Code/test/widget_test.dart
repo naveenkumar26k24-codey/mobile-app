@@ -18,6 +18,23 @@ Future<void> _launchDashboard(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+void _expectMetricValue(
+  WidgetTester tester,
+  String label,
+  String value,
+) {
+  final metricCard = find
+      .ancestor(
+        of: find.text(label),
+        matching: find.byType(Card),
+      )
+      .first;
+  expect(
+    find.descendant(of: metricCard, matching: find.text(value)),
+    findsOneWidget,
+  );
+}
+
 void main() {
   testWidgets('splash automatically opens traffic-safety welcome',
       (tester) async {
@@ -127,10 +144,83 @@ void main() {
     expect(find.text('Verified reports'), findsOneWidget);
     expect(find.text('Assigned reports'), findsOneWidget);
     expect(find.text('Resolved reports'), findsOneWidget);
+    _expectMetricValue(tester, 'Total reports', '10');
+    _expectMetricValue(tester, 'Pending reports', '3');
+    _expectMetricValue(tester, 'Verified reports', '2');
+    _expectMetricValue(tester, 'Assigned reports', '2');
+    _expectMetricValue(tester, 'Resolved reports', '3');
     expect(find.text('Reports by status'), findsOneWidget);
     expect(find.text('Weekly report volume'), findsOneWidget);
     expect(find.text('Recent reports'), findsOneWidget);
     expect(find.text('SS-3021'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Manage reports'));
+    await tester.tap(find.text('Manage reports'));
+    await tester.pumpAndSettle();
+    expect(find.text('Report management'), findsOneWidget);
+    expect(find.text('Submitted reports'), findsOneWidget);
+    expect(find.byKey(const ValueKey('authority-report-search')), findsOneWidget);
+    expect(find.text('10 reports'), findsOneWidget);
+
+    final firstReport = find.text('SS-3021');
+    await tester.ensureVisible(firstReport);
+    await tester.tap(firstReport);
+    await tester.pumpAndSettle();
+    expect(find.text('SIG-4412'), findsOneWidget);
+    expect(find.text('Taylor Morgan'), findsOneWidget);
+    expect(
+      find.text('Awaiting the first authority review.'),
+      findsOneWidget,
+    );
+    expect(
+      find.text(
+        'The signal stays red through multiple cycles, even when the cross street is clear.',
+      ),
+      findsOneWidget,
+    );
+    await tester.ensureVisible(find.text('SAMPLE IMAGE'));
+    await tester.tap(find.text('SAMPLE IMAGE'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sample image preview only.'), findsOneWidget);
+    await tester.tap(find.text('Close'));
+    await tester.pumpAndSettle();
+
+    final reportSearch = find.byKey(
+      const ValueKey('authority-report-search'),
+    );
+    await tester.ensureVisible(reportSearch);
+    await tester.enterText(reportSearch, 'SIG-3795');
+    await tester.pumpAndSettle();
+    expect(find.text('SS-3020'), findsOneWidget);
+    expect(find.text('SS-3021'), findsNothing);
+    await tester.enterText(reportSearch, '');
+    await tester.pumpAndSettle();
+
+    final statusFilters = find.byKey(
+      const ValueKey('authority-report-status-filters'),
+    );
+    final verifiedFilter = find.descendant(
+      of: statusFilters,
+      matching: find.text('Verified'),
+    );
+    await tester.ensureVisible(verifiedFilter);
+    await tester.tap(verifiedFilter);
+    await tester.pumpAndSettle();
+    expect(find.text('SS-3020'), findsOneWidget);
+    expect(find.text('SS-3016'), findsOneWidget);
+    expect(find.text('SS-3021'), findsNothing);
+
+    await tester.tap(find.byKey(
+      const ValueKey('authority-report-fault-filter'),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Light is out'));
+    await tester.pumpAndSettle();
+    expect(find.text('No reports match your filters'), findsOneWidget);
+    await tester.ensureVisible(find.text('Clear filters'));
+    await tester.tap(find.text('Clear filters'));
+    await tester.pumpAndSettle();
+    expect(find.text('10 reports'), findsOneWidget);
   });
 
   testWidgets('login validates fields and handles demo actions locally',

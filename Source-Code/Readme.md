@@ -50,6 +50,7 @@ lib/
     app_routes.dart
   screens/
     activity_screen.dart
+    authority_report_management_screen.dart
     camera_capture_screen.dart
     citizen_dashboard_screen.dart
     citizen_registration_screen.dart
@@ -98,8 +99,8 @@ test/
 - `routes/` centralizes route names and route-to-screen construction.
 - `themes/` defines the Material 3 light/dark palette, status colors, and spacing tokens.
 - `utils/` holds shared layout helpers, including Android window-size behavior.
-- `test/` contains widget tests for navigation, report tracking, report filters,
-  and responsive layouts.
+- `test/` contains widget tests for navigation, report tracking and management,
+  filtering, and responsive layouts.
 
 The app starts at `/` (`AppRoutes.splash`), which automatically opens
 `/welcome`. The welcome screen links to the illustrated `/onboarding` flow and `/login` role
@@ -112,7 +113,9 @@ Completing or skipping onboarding opens
 report tracking alongside My Reports, Notifications, and Profile tabs. The
 Traffic Authority login provides a frontend-only preview link to the
 `/traffic-authority-dashboard` sample operations dashboard. It includes local
-report counts, status and weekly charts, and recent sample reports. The citizen
+report counts, status and weekly charts, and recent sample reports. Its
+`Manage reports` action opens a searchable, filterable report list with expandable
+details and sample image previews at `/traffic-authority/reports`. The citizen
 dashboard opens `/report-traffic-signal` for a validated report form with local
 photo selection, image previews, replace/remove controls, and a simulated
 camera capture/preview flow. Its map location chooser uses sample junction and

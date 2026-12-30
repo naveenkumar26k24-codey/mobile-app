@@ -49,6 +49,8 @@ lib/
     devices_screen.dart
     settings_screen.dart
     signal_sync_shell.dart
+    splash_screen.dart
+    welcome_screen.dart
   themes/
     app_colors.dart
     app_theme.dart
@@ -61,6 +63,7 @@ lib/
     info_tip_card.dart
     metric_card.dart
     page_frame.dart
+    signal_sync_logo.dart
     sync_status_card.dart
 test/
   widget_test.dart
@@ -69,8 +72,8 @@ test/
 ### Folder responsibilities
 
 - `screens/` contains complete pages and the adaptive app shell.
-- `widgets/` contains reusable UI pieces shared across screens, such as tiles,
-  status cards, section headers, and page layout.
+- `widgets/` contains reusable UI pieces shared across screens, such as the app
+  logo, tiles, status cards, section headers, and page layout.
 - `models/` defines typed frontend data shapes and enums without storing sample
   collections.
 - `dummy_data/` contains local in-memory sample records for the UI. Replace these
@@ -80,8 +83,10 @@ test/
 - `utils/` holds shared layout helpers, including Android window-size behavior.
 - `test/` contains widget tests for navigation and responsive layouts.
 
-The app's standard entry is `AppRoutes.home`; direct named routes are also
-available for `/overview`, `/devices`, `/activity`, and `/settings`.
+The app starts at `/` (`AppRoutes.splash`), which automatically opens
+`/welcome`. The welcome screen's action opens `AppRoutes.home` (`/home`). Direct
+named routes are also available for `/overview`, `/devices`, `/activity`, and
+`/settings`.
 
 ## Responsiveness
 

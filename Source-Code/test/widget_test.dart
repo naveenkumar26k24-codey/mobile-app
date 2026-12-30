@@ -5,7 +5,30 @@ import 'package:signal_sync/app.dart';
 import 'package:signal_sync/routes/app_routes.dart';
 import 'package:signal_sync/themes/app_colors.dart';
 
+Future<void> _launchDashboard(WidgetTester tester) async {
+  await tester.pumpWidget(const SignalSyncApp());
+  await tester.pump(const Duration(seconds: 3));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Get started'));
+  await tester.pumpAndSettle();
+}
+
 void main() {
+  testWidgets('splash animates and automatically opens welcome',
+      (tester) async {
+    await tester.pumpWidget(const SignalSyncApp());
+
+    expect(find.text('STAY CONNECTED. STAY READY.'), findsOneWidget);
+    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+    expect(find.text('Welcome to SignalSync'), findsNothing);
+
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Welcome to SignalSync'), findsOneWidget);
+    expect(find.text('Get started'), findsOneWidget);
+  });
+
   testWidgets('compact Android layout uses bottom navigation bar',
       (tester) async {
     await tester.view.setPhysicalSize(const Size(390, 844));
@@ -13,7 +36,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const SignalSyncApp());
+    await _launchDashboard(tester);
 
     expect(find.byType(NavigationBar), findsOneWidget);
     expect(find.byType(NavigationRail), findsNothing);
@@ -31,7 +54,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const SignalSyncApp());
+    await _launchDashboard(tester);
 
     expect(find.byType(NavigationRail), findsOneWidget);
     expect(find.byType(NavigationBar), findsNothing);
@@ -44,7 +67,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const SignalSyncApp());
+    await _launchDashboard(tester);
 
     await tester.tap(find.text('See all'));
     await tester.pumpAndSettle();

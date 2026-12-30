@@ -25,7 +25,7 @@ class _SignalSyncAppState extends State<SignalSyncApp> {
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
       themeMode: _themeMode,
-      initialRoute: AppRoutes.home,
+      initialRoute: AppRoutes.splash,
       onGenerateRoute: (settings) => AppRoutes.onGenerateRoute(
         settings: settings,
         themeMode: _themeMode,

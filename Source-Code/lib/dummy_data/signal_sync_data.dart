@@ -19,6 +19,9 @@ abstract final class SignalSyncData {
       priority: MaintenancePriority.high,
       technician: 'Field crew A',
       description: 'The eastbound signal is stuck on red during the morning peak.',
+      photoCaption: 'Sample photo of the Broadway and 7th Street signal',
+      authorityRemarks:
+          'Report verified. Inspect the controller and detector loop first.',
       teamNotes: 'Inspect the controller cabinet and verify the detector loop.',
     ),
     MaintenanceTask(
@@ -32,6 +35,9 @@ abstract final class SignalSyncData {
       priority: MaintenancePriority.medium,
       technician: 'Field crew A',
       description: 'A signal head is loose and rotated away from approaching traffic.',
+      photoCaption: 'Sample photo of the loose Lake Road signal head',
+      authorityRemarks:
+          'Authority confirmed the signal head is turned away from traffic.',
       teamNotes: 'Bring the replacement mounting bracket.',
     ),
     MaintenanceTask(
@@ -45,6 +51,9 @@ abstract final class SignalSyncData {
       priority: MaintenancePriority.low,
       technician: 'Field crew B',
       description: 'The north-facing amber lamp appears intermittent.',
+      photoCaption: 'Sample photo of the Cedar Boulevard signal lamp',
+      authorityRemarks:
+          'Please check the lamp connection and document the function test.',
       teamNotes: 'Check the lamp connection and replace if needed.',
     ),
     MaintenanceTask(
@@ -58,6 +67,9 @@ abstract final class SignalSyncData {
       priority: MaintenancePriority.high,
       technician: 'Field crew B',
       description: 'Pedestrian crossing time is shorter than the approved interval.',
+      photoCaption: 'Sample photo of the Oak Street pedestrian signal',
+      authorityRemarks:
+          'Timing concern verified. Wait for the approved timing plan.',
       teamNotes: 'Awaiting the timing plan from the traffic authority.',
     ),
     MaintenanceTask(
@@ -71,6 +83,9 @@ abstract final class SignalSyncData {
       priority: MaintenancePriority.medium,
       technician: 'Field crew C',
       description: 'Green time is shorter than the adjacent traffic phase.',
+      photoCaption: 'Sample photo of the Broadway intersection signal',
+      authorityRemarks:
+          'Authority confirmed a timing mismatch for technical review.',
       teamNotes: 'Schedule a controller timing adjustment.',
     ),
     MaintenanceTask(
@@ -84,6 +99,9 @@ abstract final class SignalSyncData {
       priority: MaintenancePriority.high,
       technician: 'Field crew B',
       description: 'The north-facing red signal lamp is not illuminating.',
+      photoCaption: 'Sample photo of the River Road signal lamp',
+      authorityRemarks:
+          'Report verified. Check the red lamp circuit and housing on site.',
       teamNotes: 'Crew is checking the circuit and lamp housing on site.',
     ),
     MaintenanceTask(
@@ -97,6 +115,9 @@ abstract final class SignalSyncData {
       priority: MaintenancePriority.medium,
       technician: 'Field crew C',
       description: 'The left-turn arrow is dark during the protected phase.',
+      photoCaption: 'Sample photo of the Pine Street turn arrow signal',
+      authorityRemarks:
+          'Turn-arrow outage confirmed. Verify the replacement module.',
       teamNotes: 'Replacement module fitted; running a final cycle test.',
     ),
     MaintenanceTask(
@@ -110,6 +131,9 @@ abstract final class SignalSyncData {
       priority: MaintenancePriority.high,
       technician: 'Field crew A',
       description: 'The signal housing was tilted and the pedestrian button was loose.',
+      photoCaption: 'Sample photo of the repaired Central Avenue signal',
+      authorityRemarks:
+          'Repair verified and signal operation passed the authority check.',
       teamNotes: 'Housing secured; button and signal operation tested successfully.',
     ),
     MaintenanceTask(
@@ -123,6 +147,9 @@ abstract final class SignalSyncData {
       priority: MaintenancePriority.medium,
       technician: 'Field crew B',
       description: 'The southbound traffic signal remained red after several cycles.',
+      photoCaption: 'Sample photo of the Cedar Boulevard signal controller',
+      authorityRemarks:
+          'Authority confirmed normal signal sequencing after the repair.',
       teamNotes: 'Controller reset completed and normal sequence verified.',
     ),
     MaintenanceTask(
@@ -136,6 +163,9 @@ abstract final class SignalSyncData {
       priority: MaintenancePriority.low,
       technician: 'Field crew A',
       description: 'The audible crossing prompt was intermittent during the report.',
+      photoCaption: 'Sample photo of the Lake Road pedestrian crossing',
+      authorityRemarks:
+          'Audible prompt issue confirmed and operation rechecked after repair.',
       teamNotes: 'Speaker connection repaired and audible prompt checked.',
     ),
   ];

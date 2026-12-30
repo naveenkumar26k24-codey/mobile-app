@@ -60,6 +60,7 @@ lib/
     devices_screen.dart
     location_selection_screen.dart
     maintenance_team_dashboard_screen.dart
+    maintenance_task_details_screen.dart
     onboarding_screen.dart
     report_tracking_screen.dart
     role_login_screen.dart
@@ -84,6 +85,7 @@ lib/
     metric_card.dart
     page_frame.dart
     signal_sync_logo.dart
+    signal_photo_preview.dart
     sync_status_card.dart
     traffic_report_illustration.dart
 test/
@@ -103,8 +105,8 @@ test/
 - `routes/` centralizes route names and route-to-screen construction.
 - `themes/` defines the Material 3 light/dark palette, status colors, and spacing tokens.
 - `utils/` holds shared layout helpers, including Android window-size behavior.
-- `test/` contains widget tests for navigation, report and maintenance tasks,
-  filtering, and responsive layouts.
+- `test/` contains widget tests for navigation, report and maintenance-task
+  screens, filtering, and responsive layouts.
 
 The app starts at `/` (`AppRoutes.splash`), which automatically opens
 `/welcome`. The welcome screen links to the illustrated `/onboarding` flow and `/login` role
@@ -133,7 +135,9 @@ The dashboard tracking action and report cards open a responsive sample
 timeline with report details, milestone dates, remarks, and pending steps.
 The Maintenance Team login provides a frontend-only preview of a dashboard with
 assigned tasks, repair status summaries, task lists, and bottom navigation,
-using local sample data only.
+using local sample data only. Opening a task displays its report details,
+sample-photo preview, location, and authority remarks. The navigation button
+shows a demo dialog and does not launch a map application.
 Direct named routes are also
 available for `/overview`, `/devices`, `/activity`, and `/settings`.
 

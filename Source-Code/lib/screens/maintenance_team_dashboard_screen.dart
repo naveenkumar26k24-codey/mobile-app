@@ -9,7 +9,12 @@ import '../widgets/metric_card.dart';
 import '../widgets/page_frame.dart';
 
 class MaintenanceTeamDashboardScreen extends StatefulWidget {
-  const MaintenanceTeamDashboardScreen({super.key});
+  const MaintenanceTeamDashboardScreen({
+    super.key,
+    required this.onOpenTask,
+  });
+
+  final ValueChanged<MaintenanceTask> onOpenTask;
 
   @override
   State<MaintenanceTeamDashboardScreen> createState() =>
@@ -45,8 +50,11 @@ class _MaintenanceTeamDashboardScreenState
   @override
   Widget build(BuildContext context) {
     final pages = <Widget>[
-      _MaintenanceOverview(onViewTasks: () => _selectPage(1)),
-      const _MaintenanceTasksPage(),
+      _MaintenanceOverview(
+        onViewTasks: () => _selectPage(1),
+        onOpenTask: widget.onOpenTask,
+      ),
+      _MaintenanceTasksPage(onOpenTask: widget.onOpenTask),
       const _MaintenanceTeamPage(),
     ];
 
@@ -121,9 +129,13 @@ class _MaintenanceTeamDashboardScreenState
 }
 
 class _MaintenanceOverview extends StatelessWidget {
-  const _MaintenanceOverview({required this.onViewTasks});
+  const _MaintenanceOverview({
+    required this.onViewTasks,
+    required this.onOpenTask,
+  });
 
   final VoidCallback onViewTasks;
+  final ValueChanged<MaintenanceTask> onOpenTask;
 
   @override
   Widget build(BuildContext context) {
@@ -224,6 +236,7 @@ class _MaintenanceOverview extends StatelessWidget {
                   .toList(),
               totalCount: _countTasks(tasks, status),
               onViewAll: onViewTasks,
+              onOpenTask: onOpenTask,
             ),
             const SizedBox(height: AppSpacing.medium),
           ],
@@ -246,12 +259,14 @@ class _TaskStatusSection extends StatelessWidget {
     required this.tasks,
     required this.totalCount,
     required this.onViewAll,
+    required this.onOpenTask,
   });
 
   final MaintenanceTaskStatus status;
   final List<MaintenanceTask> tasks;
   final int totalCount;
   final VoidCallback onViewAll;
+  final ValueChanged<MaintenanceTask> onOpenTask;
 
   @override
   Widget build(BuildContext context) {
@@ -281,7 +296,10 @@ class _TaskStatusSection extends StatelessWidget {
           _EmptyTaskState(status: status)
         else
           for (final task in tasks) ...[
-            _MaintenanceTaskCard(task: task),
+            _MaintenanceTaskCard(
+              task: task,
+              onOpenTask: () => onOpenTask(task),
+            ),
             const SizedBox(height: AppSpacing.small),
           ],
         if (tasks.length < totalCount)
@@ -298,7 +316,9 @@ class _TaskStatusSection extends StatelessWidget {
 }
 
 class _MaintenanceTasksPage extends StatefulWidget {
-  const _MaintenanceTasksPage();
+  const _MaintenanceTasksPage({required this.onOpenTask});
+
+  final ValueChanged<MaintenanceTask> onOpenTask;
 
   @override
   State<_MaintenanceTasksPage> createState() => _MaintenanceTasksPageState();
@@ -422,7 +442,10 @@ class _MaintenanceTasksPageState extends State<_MaintenanceTasksPage> {
             _NoTasksFound(onClear: _clearFilters)
           else
             for (final task in tasks) ...[
-              _MaintenanceTaskCard(task: task),
+              _MaintenanceTaskCard(
+                task: task,
+                onOpenTask: () => widget.onOpenTask(task),
+              ),
               const SizedBox(height: AppSpacing.small),
             ],
         ],
@@ -456,9 +479,13 @@ class _TaskFilterChip extends StatelessWidget {
 }
 
 class _MaintenanceTaskCard extends StatelessWidget {
-  const _MaintenanceTaskCard({required this.task});
+  const _MaintenanceTaskCard({
+    required this.task,
+    required this.onOpenTask,
+  });
 
   final MaintenanceTask task;
+  final VoidCallback onOpenTask;
 
   @override
   Widget build(BuildContext context) {
@@ -530,6 +557,15 @@ class _MaintenanceTaskCard extends StatelessWidget {
           _TaskTextDetail(
             label: 'Team notes',
             value: task.teamNotes,
+          ),
+          const SizedBox(height: AppSpacing.medium),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton.icon(
+              onPressed: onOpenTask,
+              icon: const Icon(Icons.open_in_new_rounded),
+              label: const Text('Open task details'),
+            ),
           ),
         ],
       ),

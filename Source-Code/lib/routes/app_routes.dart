@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/authority_report.dart';
+import '../models/maintenance_task.dart';
 import '../models/signal_sync_role.dart';
 import '../screens/activity_screen.dart';
 import '../screens/authority_report_management_screen.dart';
@@ -11,6 +12,7 @@ import '../screens/dashboard_screen.dart';
 import '../screens/devices_screen.dart';
 import '../screens/location_selection_screen.dart';
 import '../screens/maintenance_team_dashboard_screen.dart';
+import '../screens/maintenance_task_details_screen.dart';
 import '../screens/onboarding_screen.dart';
 import '../screens/role_login_screen.dart';
 import '../screens/role_selection_screen.dart';
@@ -43,6 +45,7 @@ abstract final class AppRoutes {
   static const authorityReportVerification =
       '/traffic-authority/reports/verify';
   static const maintenanceTeamDashboard = '/maintenance-team-dashboard';
+  static const maintenanceTaskDetails = '/maintenance-team/tasks/details';
 
   static String loginForRole(SignalSyncRole role) => switch (role) {
         SignalSyncRole.citizen => citizenLogin,
@@ -100,7 +103,16 @@ abstract final class AppRoutes {
           AppRoutes.authorityReportVerification =>
             _authorityReportVerificationPage(settings.arguments),
           AppRoutes.maintenanceTeamDashboard =>
-            const MaintenanceTeamDashboardScreen(),
+            MaintenanceTeamDashboardScreen(
+              onOpenTask: (task) {
+                Navigator.of(context).pushNamed(
+                  AppRoutes.maintenanceTaskDetails,
+                  arguments: task,
+                );
+              },
+            ),
+          AppRoutes.maintenanceTaskDetails =>
+            _maintenanceTaskDetailsPage(settings.arguments),
           AppRoutes.cameraCapture => const CameraCaptureScreen(),
           AppRoutes.locationSelection => const LocationSelectionScreen(),
           _ => const _NotFoundScreen(),
@@ -134,6 +146,18 @@ abstract final class AppRoutes {
     }
 
     return AuthorityReportVerificationScreen(report: arguments);
+  }
+
+  static Widget _maintenanceTaskDetailsPage(Object? arguments) {
+    if (arguments is! MaintenanceTask) {
+      throw ArgumentError.value(
+        arguments,
+        'settings.arguments',
+        'A maintenance task is required to show its details.',
+      );
+    }
+
+    return MaintenanceTaskDetailsScreen(task: arguments);
   }
 }
 

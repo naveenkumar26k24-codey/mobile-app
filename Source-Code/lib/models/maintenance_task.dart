@@ -31,6 +31,8 @@ class MaintenanceTask {
     required this.priority,
     required this.technician,
     required this.description,
+    required this.photoCaption,
+    required this.authorityRemarks,
     required this.teamNotes,
   });
 
@@ -44,5 +46,7 @@ class MaintenanceTask {
   final MaintenancePriority priority;
   final String technician;
   final String description;
+  final String photoCaption;
+  final String authorityRemarks;
   final String teamNotes;
 }

@@ -337,6 +337,78 @@ void main() {
     expect(find.text('Jordan Patel'), findsOneWidget);
   });
 
+  testWidgets('maintenance task details show report data and demo navigation',
+      (tester) async {
+    await tester.view.setPhysicalSize(const Size(390, 844));
+    await tester.view.setDevicePixelRatio(1);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: const RoleLoginScreen(role: SignalSyncRole.maintenanceTeam),
+        onGenerateRoute: (settings) => AppRoutes.onGenerateRoute(
+          settings: settings,
+          themeMode: ThemeMode.system,
+          onThemeModeChanged: (_) {},
+        ),
+      ),
+    );
+
+    await tester.ensureVisible(find.text('Preview sample dashboard'));
+    await tester.tap(find.text('Preview sample dashboard'));
+    await tester.pumpAndSettle();
+    final firstTask = find.text('MT-2204');
+    await tester.ensureVisible(firstTask);
+    await tester.tap(firstTask);
+    await tester.pumpAndSettle();
+    final openDetails = find.text('Open task details');
+    await tester.ensureVisible(openDetails);
+    await tester.tap(openDetails);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Report details'), findsOneWidget);
+    expect(find.text('Report ID'), findsOneWidget);
+    expect(find.text('SS-3024'), findsOneWidget);
+    expect(find.text('Broadway & 7th Street'), findsWidgets);
+    expect(find.text('Fault category'), findsOneWidget);
+    expect(find.text('Signal not changing'), findsWidgets);
+    expect(
+      find.text(
+        'The eastbound signal is stuck on red during the morning peak.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Original report photograph'), findsOneWidget);
+    expect(
+      find.text('Sample photo of the Broadway and 7th Street signal'),
+      findsOneWidget,
+    );
+    expect(find.text('Authority remarks'), findsOneWidget);
+    expect(
+      find.text(
+        'Report verified. Inspect the controller and detector loop first.',
+      ),
+      findsOneWidget,
+    );
+
+    final navigateButton = find.text('Navigate to location');
+    await tester.ensureVisible(navigateButton);
+    await tester.tap(navigateButton);
+    await tester.pumpAndSettle();
+    expect(find.text('Navigation preview'), findsOneWidget);
+    expect(
+      find.text(
+        'Directions to Broadway & 7th Street, Springfield, IL are not '
+        'connected in this demo.',
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Got it'));
+    await tester.pumpAndSettle();
+    expect(find.text('Maintenance task'), findsOneWidget);
+  });
+
   testWidgets('login validates fields and handles demo actions locally',
       (tester) async {
     await tester.view.setPhysicalSize(const Size(390, 844));

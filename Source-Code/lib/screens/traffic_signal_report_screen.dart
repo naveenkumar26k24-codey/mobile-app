@@ -64,21 +64,14 @@ class _TrafficSignalReportScreenState extends State<TrafficSignalReportScreen> {
     return null;
   }
 
-  Future<void> _addPhoto() async {
-    if (_photoCount >= _maxPhotos) {
-      _showPhotoLimitMessage();
-      return;
-    }
-
+  Future<XFile?> _pickLocalPhoto() async {
+    if (_isPickingPhoto) return null;
     setState(() => _isPickingPhoto = true);
     try {
-      final photo = await _imagePicker.pickImage(
+      return await _imagePicker.pickImage(
         source: ImageSource.gallery,
         imageQuality: 85,
       );
-      if (photo != null && mounted) {
-        setState(() => _photos.add(photo));
-      }
     } on PlatformException {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -87,8 +80,41 @@ class _TrafficSignalReportScreenState extends State<TrafficSignalReportScreen> {
           ),
         );
       }
+      return null;
     } finally {
       if (mounted) setState(() => _isPickingPhoto = false);
+    }
+  }
+
+  Future<void> _addPhoto() async {
+    if (_photoCount >= _maxPhotos) {
+      _showPhotoLimitMessage();
+      return;
+    }
+
+    final photo = await _pickLocalPhoto();
+    if (photo != null && mounted) setState(() => _photos.add(photo));
+  }
+
+  Future<void> _replacePhoto(int index) async {
+    if (index >= _photos.length) return;
+    final currentPhoto = _photos[index];
+    final replacement = await _pickLocalPhoto();
+    if (replacement != null &&
+        mounted &&
+        index < _photos.length &&
+        identical(_photos[index], currentPhoto)) {
+      setState(() => _photos[index] = replacement);
+    }
+  }
+
+  Future<void> _replaceDemoPhoto(int id) async {
+    final replacement = await _pickLocalPhoto();
+    if (replacement != null && mounted && _demoPhotoIds.contains(id)) {
+      setState(() {
+        _demoPhotoIds.remove(id);
+        _photos.add(replacement);
+      });
     }
   }
 
@@ -347,20 +373,50 @@ class _TrafficSignalReportScreenState extends State<TrafficSignalReportScreen> {
                       ),
                     ),
                     const SizedBox(height: AppSpacing.standard),
-                    Wrap(
-                      spacing: AppSpacing.small,
-                      runSpacing: AppSpacing.small,
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        for (final id in _demoPhotoIds)
-                          _DemoPhotoThumbnail(
-                            onRemove: () => _removeDemoPhoto(id),
+                        Text(
+                          'Selected photos',
+                          style: theme.textTheme.titleSmall,
+                        ),
+                        Text(
+                          '$_photoCount / $_maxPhotos selected',
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: colors.onSurfaceVariant,
                           ),
-                        for (var index = 0; index < _photos.length; index++)
-                          _PhotoThumbnail(
-                            photo: _photos[index],
-                            onRemove: () => _removePhoto(index),
-                          ),
-                        if (_photoCount < _maxPhotos) ...[
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.small),
+                    if (_photoCount == 0)
+                      const _EmptyPhotoSelection()
+                    else
+                      Wrap(
+                        spacing: AppSpacing.small,
+                        runSpacing: AppSpacing.small,
+                        children: [
+                          for (final id in _demoPhotoIds)
+                            _DemoPhotoThumbnail(
+                              onReplace: () => _replaceDemoPhoto(id),
+                              onRemove: () => _removeDemoPhoto(id),
+                              isPickingPhoto: _isPickingPhoto,
+                            ),
+                          for (var index = 0; index < _photos.length; index++)
+                            _PhotoThumbnail(
+                              photo: _photos[index],
+                              onReplace: () => _replacePhoto(index),
+                              onRemove: () => _removePhoto(index),
+                              isPickingPhoto: _isPickingPhoto,
+                            ),
+                        ],
+                      ),
+                    if (_photoCount < _maxPhotos) ...[
+                      const SizedBox(height: AppSpacing.standard),
+                      Wrap(
+                        spacing: AppSpacing.small,
+                        runSpacing: AppSpacing.small,
+                        children: [
                           OutlinedButton.icon(
                             onPressed: _isPickingPhoto ? null : _addPhoto,
                             icon: _isPickingPhoto
@@ -373,17 +429,17 @@ class _TrafficSignalReportScreenState extends State<TrafficSignalReportScreen> {
                                   )
                                 : const Icon(Icons.add_photo_alternate_outlined),
                             label: Text(
-                              _isPickingPhoto ? 'Opening…' : 'Add photo',
+                              _isPickingPhoto ? 'Opening…' : 'Choose from gallery',
                             ),
                           ),
                           OutlinedButton.icon(
                             onPressed: _isPickingPhoto ? null : _openDemoCamera,
                             icon: const Icon(Icons.photo_camera_outlined),
-                            label: const Text('Camera'),
+                            label: const Text('Camera demo'),
                           ),
                         ],
-                      ],
-                    ),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -467,11 +523,15 @@ class _FormSection extends StatelessWidget {
 class _PhotoThumbnail extends StatelessWidget {
   const _PhotoThumbnail({
     required this.photo,
+    required this.onReplace,
     required this.onRemove,
+    required this.isPickingPhoto,
   });
 
   final XFile photo;
+  final VoidCallback onReplace;
   final VoidCallback onRemove;
+  final bool isPickingPhoto;
 
   @override
   Widget build(BuildContext context) {
@@ -496,13 +556,12 @@ class _PhotoThumbnail extends StatelessWidget {
             ),
           ),
           Positioned(
-            top: 2,
-            right: 2,
-            child: IconButton.filledTonal(
-              tooltip: 'Remove photo',
-              onPressed: onRemove,
-              icon: const Icon(Icons.close_rounded),
-              visualDensity: VisualDensity.compact,
+            top: AppSpacing.xSmall,
+            right: AppSpacing.xSmall,
+            child: _PhotoActions(
+              onReplace: onReplace,
+              onRemove: onRemove,
+              isPickingPhoto: isPickingPhoto,
             ),
           ),
         ],
@@ -512,9 +571,15 @@ class _PhotoThumbnail extends StatelessWidget {
 }
 
 class _DemoPhotoThumbnail extends StatelessWidget {
-  const _DemoPhotoThumbnail({required this.onRemove});
+  const _DemoPhotoThumbnail({
+    required this.onReplace,
+    required this.onRemove,
+    required this.isPickingPhoto,
+  });
 
+  final VoidCallback onReplace;
   final VoidCallback onRemove;
+  final bool isPickingPhoto;
 
   @override
   Widget build(BuildContext context) {
@@ -545,13 +610,12 @@ class _DemoPhotoThumbnail extends StatelessWidget {
             ),
           ),
           Positioned(
-            top: 0,
-            right: 0,
-            child: IconButton.filledTonal(
-              tooltip: 'Remove demo capture',
-              onPressed: onRemove,
-              icon: const Icon(Icons.close_rounded),
-              visualDensity: VisualDensity.compact,
+            top: AppSpacing.xSmall,
+            right: AppSpacing.xSmall,
+            child: _PhotoActions(
+              onReplace: onReplace,
+              onRemove: onRemove,
+              isPickingPhoto: isPickingPhoto,
             ),
           ),
           Positioned.fill(
@@ -562,6 +626,72 @@ class _DemoPhotoThumbnail extends StatelessWidget {
                   border: Border.all(color: colors.outlineVariant),
                 ),
               ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PhotoActions extends StatelessWidget {
+  const _PhotoActions({
+    required this.onReplace,
+    required this.onRemove,
+    required this.isPickingPhoto,
+  });
+
+  final VoidCallback onReplace;
+  final VoidCallback onRemove;
+  final bool isPickingPhoto;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        IconButton.filledTonal(
+          tooltip: 'Replace photo',
+          onPressed: isPickingPhoto ? null : onReplace,
+          icon: const Icon(Icons.refresh_rounded),
+          visualDensity: VisualDensity.compact,
+        ),
+        IconButton.filledTonal(
+          tooltip: 'Remove photo',
+          onPressed: onRemove,
+          icon: const Icon(Icons.close_rounded),
+          visualDensity: VisualDensity.compact,
+        ),
+      ],
+    );
+  }
+}
+
+class _EmptyPhotoSelection extends StatelessWidget {
+  const _EmptyPhotoSelection();
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(AppSpacing.standard),
+      decoration: BoxDecoration(
+        color: colors.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: colors.outlineVariant),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.photo_library_outlined, color: colors.secondary),
+          const SizedBox(width: AppSpacing.medium),
+          Expanded(
+            child: Text(
+              'No photos selected yet. Choose from your gallery or use the camera demo.',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
             ),
           ),
         ],

@@ -296,7 +296,7 @@ void main() {
     expect(find.text('Report Traffic Signal'), findsOneWidget);
   });
 
-  testWidgets('signal report form validates and confirms locally',
+  testWidgets('report form validates and manages local photo previews',
       (tester) async {
     await tester.view.setPhysicalSize(const Size(390, 844));
     await tester.view.setDevicePixelRatio(1);
@@ -315,11 +315,11 @@ void main() {
     expect(find.text('Description *'), findsOneWidget);
     expect(find.text('Date of fault *'), findsOneWidget);
     expect(find.text('Location *'), findsOneWidget);
-    expect(find.text('Add photo'), findsOneWidget);
-    expect(find.text('Camera'), findsOneWidget);
+    expect(find.text('Choose from gallery'), findsOneWidget);
+    expect(find.text('Camera demo'), findsOneWidget);
 
-    await tester.ensureVisible(find.text('Camera'));
-    await tester.tap(find.text('Camera'));
+    await tester.ensureVisible(find.text('Camera demo'));
+    await tester.tap(find.text('Camera demo'));
     await tester.pumpAndSettle();
     expect(find.text('Simulated camera · No camera access'), findsOneWidget);
     expect(find.text('Capture'), findsOneWidget);
@@ -338,6 +338,19 @@ void main() {
     await tester.tap(find.text('Confirm'));
     await tester.pumpAndSettle();
     expect(find.text('Demo capture'), findsOneWidget);
+    expect(find.text('1 / 3 selected'), findsOneWidget);
+    expect(find.byTooltip('Replace photo'), findsOneWidget);
+    expect(find.byTooltip('Remove photo'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Remove photo'));
+    await tester.pumpAndSettle();
+    expect(find.text('0 / 3 selected'), findsOneWidget);
+    expect(
+      find.text(
+        'No photos selected yet. Choose from your gallery or use the camera demo.',
+      ),
+      findsOneWidget,
+    );
 
     await tester.ensureVisible(find.text('Submit report'));
     await tester.tap(find.text('Submit report'));

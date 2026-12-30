@@ -103,7 +103,8 @@ Completing or skipping onboarding opens
 `AppRoutes.home` (`/home`), where the citizen dashboard offers reporting and
 tracking previews alongside My Reports, Notifications, and Profile tabs. The
 dashboard opens `/report-traffic-signal` for a validated report form with local
-photo selection and a simulated camera capture/preview flow. Submitting only
+photo selection, image previews, replace/remove controls, and a simulated
+camera capture/preview flow. Submitting only
 shows a confirmation preview; no report or photo is uploaded or saved to an
 account. Direct named routes are also
 available for `/overview`, `/devices`, `/activity`, and `/settings`.

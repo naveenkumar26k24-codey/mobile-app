@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../dummy_data/signal_sync_data.dart';
 import '../models/authority_report.dart';
+import '../routes/app_routes.dart';
 import '../themes/app_colors.dart';
 import '../themes/app_spacing.dart';
+import '../widgets/authority_report_image_preview.dart';
 import '../widgets/page_frame.dart';
 
 class AuthorityReportManagementScreen extends StatefulWidget {
@@ -41,6 +43,13 @@ class _AuthorityReportManagementScreenState
     setState(() {});
   }
 
+  void _openVerification(AuthorityReport report) {
+    Navigator.of(context).pushNamed(
+      AppRoutes.authorityReportVerification,
+      arguments: report,
+    );
+  }
+
   void _showImagePreview(AuthorityReport report) {
     final previewWidth = (MediaQuery.sizeOf(context).width * 0.72)
         .clamp(180.0, 360.0)
@@ -53,7 +62,7 @@ class _AuthorityReportManagementScreenState
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            _SignalImagePreview(
+            AuthorityReportImagePreview(
               report: report,
               width: previewWidth,
               height: 220,
@@ -92,8 +101,10 @@ class _AuthorityReportManagementScreenState
         report.reportId,
         report.signalId,
         report.junctionName,
+        report.locationLabel,
         report.faultType,
         report.reporterName,
+        report.description,
         report.status.label,
         report.dateLabel,
         report.remarks,
@@ -210,6 +221,7 @@ class _AuthorityReportManagementScreenState
                 _AuthorityReportCard(
                   report: report,
                   onPreviewImage: () => _showImagePreview(report),
+                  onVerify: () => _openVerification(report),
                 ),
                 const SizedBox(height: AppSpacing.small),
               ],
@@ -256,10 +268,12 @@ class _AuthorityReportCard extends StatelessWidget {
   const _AuthorityReportCard({
     required this.report,
     required this.onPreviewImage,
+    required this.onVerify,
   });
 
   final AuthorityReport report;
   final VoidCallback onPreviewImage;
+  final VoidCallback onVerify;
 
   @override
   Widget build(BuildContext context) {
@@ -269,7 +283,7 @@ class _AuthorityReportCard extends StatelessWidget {
     return Card(
       child: ExpansionTile(
         key: PageStorageKey<String>(report.reportId),
-        leading: _SignalImagePreview(
+        leading: AuthorityReportImagePreview(
           report: report,
           width: 54,
           height: 54,
@@ -319,6 +333,7 @@ class _AuthorityReportCard extends StatelessWidget {
           _AuthorityReportDetails(
             report: report,
             onPreviewImage: onPreviewImage,
+            onVerify: onVerify,
           ),
         ],
       ),
@@ -330,10 +345,12 @@ class _AuthorityReportDetails extends StatelessWidget {
   const _AuthorityReportDetails({
     required this.report,
     required this.onPreviewImage,
+    required this.onVerify,
   });
 
   final AuthorityReport report;
   final VoidCallback onPreviewImage;
+  final VoidCallback onVerify;
 
   @override
   Widget build(BuildContext context) {
@@ -350,6 +367,7 @@ class _AuthorityReportDetails extends StatelessWidget {
           ('Signal ID', report.signalId),
           ('Reported by', report.reporterName),
           ('Junction', report.junctionName),
+          ('Location', report.locationLabel),
           ('Fault type', report.faultType),
           ('Submitted', report.dateLabel),
           ('Status', report.status.label),
@@ -360,7 +378,7 @@ class _AuthorityReportDetails extends StatelessWidget {
           children: [
             Divider(color: colors.outlineVariant),
             const SizedBox(height: AppSpacing.small),
-            _SignalImagePreview(
+            AuthorityReportImagePreview(
               report: report,
               width: constraints.maxWidth,
               height: 172,
@@ -400,6 +418,12 @@ class _AuthorityReportDetails extends StatelessWidget {
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: colors.onSurfaceVariant,
               ),
+            ),
+            const SizedBox(height: AppSpacing.large),
+            FilledButton.icon(
+              onPressed: onVerify,
+              icon: const Icon(Icons.fact_check_outlined),
+              label: const Text('Verify or reject report'),
             ),
           ],
         );
@@ -445,89 +469,6 @@ class _ReportDetailField extends StatelessWidget {
                   ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _SignalImagePreview extends StatelessWidget {
-  const _SignalImagePreview({
-    required this.report,
-    required this.width,
-    required this.height,
-    this.onTap,
-  });
-
-  final AuthorityReport report;
-  final double width;
-  final double height;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-
-    return Semantics(
-      image: true,
-      label: report.photoCaption,
-      child: SizedBox(
-        width: width,
-        height: height,
-        child: Material(
-          color: colors.primaryContainer,
-          borderRadius: BorderRadius.circular(14),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: onTap,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        colors.primaryContainer,
-                        colors.secondaryContainer,
-                      ],
-                    ),
-                  ),
-                ),
-                Positioned(
-                  left: -12,
-                  right: -12,
-                  bottom: 0,
-                  height: height * 0.3,
-                  child: ColoredBox(
-                    color: colors.onSurface.withValues(alpha: 0.58),
-                  ),
-                ),
-                Center(
-                  child: Icon(
-                    _faultIcon(report.faultType),
-                    size: height * 0.48,
-                    color: colors.onPrimaryContainer,
-                  ),
-                ),
-                Positioned(
-                  left: AppSpacing.xSmall,
-                  right: AppSpacing.xSmall,
-                  bottom: AppSpacing.xSmall,
-                  child: Text(
-                    height <= 64 ? 'SAMPLE' : 'SAMPLE IMAGE',
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.3,
-                        ),
-                  ),
-                ),
-              ],
-            ),
-          ),
         ),
       ),
     );
@@ -615,14 +556,5 @@ Color _statusColor(AuthorityReportStatus status, ThemeData theme) {
     AuthorityReportStatus.verified => colors.secondary,
     AuthorityReportStatus.assigned => colors.primary,
     AuthorityReportStatus.resolved => AppColors.successFor(theme),
-  };
-}
-
-IconData _faultIcon(String faultType) {
-  return switch (faultType) {
-    'Light is out' => Icons.lightbulb_outline_rounded,
-    'Damaged signal' => Icons.construction_rounded,
-    'Incorrect timing' => Icons.timer_outlined,
-    _ => Icons.traffic_rounded,
   };
 }

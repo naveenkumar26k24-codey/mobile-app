@@ -185,6 +185,41 @@ void main() {
     await tester.tap(find.text('Close'));
     await tester.pumpAndSettle();
 
+    await tester.ensureVisible(find.text('Verify or reject report'));
+    await tester.tap(find.text('Verify or reject report'));
+    await tester.pumpAndSettle();
+    expect(find.text('Verify report'), findsOneWidget);
+    expect(find.text('Citizen photo'), findsOneWidget);
+    expect(find.text('Main Street & 4th Avenue'), findsOneWidget);
+    expect(find.text('Springfield, IL'), findsOneWidget);
+    expect(find.text('Citizen description'), findsOneWidget);
+
+    final reviewRemarks = find.byKey(
+      const ValueKey('authority-review-remarks'),
+    );
+    await tester.ensureVisible(reviewRemarks);
+    await tester.enterText(reviewRemarks, 'Please confirm the cycle timing.');
+    await tester.ensureVisible(find.text('Reject'));
+    await tester.tap(find.text('Reject'));
+    await tester.pumpAndSettle();
+    expect(find.text('Reject this report?'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Verify'));
+    await tester.tap(find.text('Verify'));
+    await tester.pumpAndSettle();
+    expect(find.text('Verify this report?'), findsOneWidget);
+    expect(
+      find.text('Remarks: Please confirm the cycle timing.'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Confirm verification'));
+    await tester.pumpAndSettle();
+    expect(find.text('Demo verification complete'), findsOneWidget);
+    await tester.tap(find.text('Back to reports'));
+    await tester.pumpAndSettle();
+
     final reportSearch = find.byKey(
       const ValueKey('authority-report-search'),
     );

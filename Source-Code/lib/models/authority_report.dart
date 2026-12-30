@@ -14,6 +14,7 @@ class AuthorityReport {
     required this.reportId,
     required this.signalId,
     required this.junctionName,
+    this.locationLabel = 'Springfield, IL',
     required this.faultType,
     required this.dateLabel,
     required this.reporterName,
@@ -26,6 +27,7 @@ class AuthorityReport {
   final String reportId;
   final String signalId;
   final String junctionName;
+  final String locationLabel;
   final String faultType;
   final String dateLabel;
   final String reporterName;

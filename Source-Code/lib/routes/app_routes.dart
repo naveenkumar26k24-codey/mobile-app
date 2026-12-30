@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../models/authority_report.dart';
 import '../models/signal_sync_role.dart';
 import '../screens/activity_screen.dart';
 import '../screens/authority_report_management_screen.dart';
+import '../screens/authority_report_verification_screen.dart';
 import '../screens/camera_capture_screen.dart';
 import '../screens/citizen_registration_screen.dart';
 import '../screens/dashboard_screen.dart';
@@ -37,6 +39,8 @@ abstract final class AppRoutes {
   static const locationSelection = '/select-signal-location';
   static const trafficAuthorityDashboard = '/traffic-authority-dashboard';
   static const authorityReportManagement = '/traffic-authority/reports';
+  static const authorityReportVerification =
+      '/traffic-authority/reports/verify';
 
   static String loginForRole(SignalSyncRole role) => switch (role) {
         SignalSyncRole.citizen => citizenLogin,
@@ -91,6 +95,8 @@ abstract final class AppRoutes {
             const TrafficAuthorityDashboardScreen(),
           AppRoutes.authorityReportManagement =>
             const AuthorityReportManagementScreen(),
+          AppRoutes.authorityReportVerification =>
+            _authorityReportVerificationPage(settings.arguments),
           AppRoutes.cameraCapture => const CameraCaptureScreen(),
           AppRoutes.locationSelection => const LocationSelectionScreen(),
           _ => const _NotFoundScreen(),
@@ -112,6 +118,18 @@ abstract final class AppRoutes {
         );
       },
     );
+  }
+
+  static Widget _authorityReportVerificationPage(Object? arguments) {
+    if (arguments is! AuthorityReport) {
+      throw ArgumentError.value(
+        arguments,
+        'settings.arguments',
+        'An authority report is required for verification.',
+      );
+    }
+
+    return AuthorityReportVerificationScreen(report: arguments);
   }
 }
 

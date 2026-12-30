@@ -51,6 +51,7 @@ lib/
   screens/
     activity_screen.dart
     authority_report_management_screen.dart
+    authority_report_verification_screen.dart
     camera_capture_screen.dart
     citizen_dashboard_screen.dart
     citizen_registration_screen.dart
@@ -75,6 +76,7 @@ lib/
     responsive.dart
   widgets/
     activity_list_tile.dart
+    authority_report_image_preview.dart
     device_list_tile.dart
     info_tip_card.dart
     metric_card.dart
@@ -115,8 +117,11 @@ Traffic Authority login provides a frontend-only preview link to the
 `/traffic-authority-dashboard` sample operations dashboard. It includes local
 report counts, status and weekly charts, and recent sample reports. Its
 `Manage reports` action opens a searchable, filterable report list with expandable
-details and sample image previews at `/traffic-authority/reports`. The citizen
-dashboard opens `/report-traffic-signal` for a validated report form with local
+details and sample image previews at `/traffic-authority/reports`. Expanded
+reports link to a verification screen with citizen details, optional remarks,
+Verify/Reject confirmations, and sample-only interactions at
+`/traffic-authority/reports/verify`. The citizen dashboard opens
+`/report-traffic-signal` for a validated report form with local
 photo selection, image previews, replace/remove controls, and a simulated
 camera capture/preview flow. Its map location chooser uses sample junction and
 coordinate data without requesting device GPS. Submitting only

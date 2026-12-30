@@ -98,6 +98,41 @@ void main() {
     }
   });
 
+  testWidgets('traffic authority can preview the sample operations dashboard',
+      (tester) async {
+    await tester.view.setPhysicalSize(const Size(390, 844));
+    await tester.view.setDevicePixelRatio(1);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: const RoleLoginScreen(role: SignalSyncRole.trafficAuthority),
+        onGenerateRoute: (settings) => AppRoutes.onGenerateRoute(
+          settings: settings,
+          themeMode: ThemeMode.system,
+          onThemeModeChanged: (_) {},
+        ),
+      ),
+    );
+
+    final previewButton = find.text('Preview sample dashboard');
+    await tester.ensureVisible(previewButton);
+    await tester.tap(previewButton);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Traffic Authority Dashboard'), findsOneWidget);
+    expect(find.text('Total reports'), findsOneWidget);
+    expect(find.text('Pending reports'), findsOneWidget);
+    expect(find.text('Verified reports'), findsOneWidget);
+    expect(find.text('Assigned reports'), findsOneWidget);
+    expect(find.text('Resolved reports'), findsOneWidget);
+    expect(find.text('Reports by status'), findsOneWidget);
+    expect(find.text('Weekly report volume'), findsOneWidget);
+    expect(find.text('Recent reports'), findsOneWidget);
+    expect(find.text('SS-3021'), findsOneWidget);
+  });
+
   testWidgets('login validates fields and handles demo actions locally',
       (tester) async {
     await tester.view.setPhysicalSize(const Size(390, 844));

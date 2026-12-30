@@ -40,6 +40,7 @@ lib/
     signal_sync_data.dart
   models/
     activity_item.dart
+    authority_report.dart
     device_info.dart
     report_tracking_milestone.dart
     signal_location.dart
@@ -62,6 +63,7 @@ lib/
     settings_screen.dart
     signal_sync_shell.dart
     splash_screen.dart
+    traffic_authority_dashboard_screen.dart
     traffic_signal_report_screen.dart
     welcome_screen.dart
   themes/
@@ -108,6 +110,9 @@ validates a frontend-only registration form and shows a demo success dialog.
 Completing or skipping onboarding opens
 `AppRoutes.home` (`/home`), where the citizen dashboard offers reporting and
 report tracking alongside My Reports, Notifications, and Profile tabs. The
+Traffic Authority login provides a frontend-only preview link to the
+`/traffic-authority-dashboard` sample operations dashboard. It includes local
+report counts, status and weekly charts, and recent sample reports. The citizen
 dashboard opens `/report-traffic-signal` for a validated report form with local
 photo selection, image previews, replace/remove controls, and a simulated
 camera capture/preview flow. Its map location chooser uses sample junction and

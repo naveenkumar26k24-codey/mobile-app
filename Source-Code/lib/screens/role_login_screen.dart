@@ -191,6 +191,15 @@ class _RoleLoginScreenState extends State<RoleLoginScreen> {
                           onPressed: _submit,
                           child: const Text('Login'),
                         ),
+                        if (widget.role == SignalSyncRole.trafficAuthority) ...[
+                          const SizedBox(height: AppSpacing.small),
+                          OutlinedButton.icon(
+                            onPressed: () => Navigator.of(context)
+                                .pushNamed(AppRoutes.trafficAuthorityDashboard),
+                            icon: const Icon(Icons.dashboard_outlined),
+                            label: const Text('Preview sample dashboard'),
+                          ),
+                        ],
                       ],
                     ),
                   ),

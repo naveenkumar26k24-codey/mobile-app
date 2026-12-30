@@ -1,10 +1,104 @@
 import '../models/activity_item.dart';
+import '../models/authority_report.dart';
 import '../models/device_info.dart';
 import '../models/report_tracking_milestone.dart';
 import '../models/signal_location.dart';
 import '../models/traffic_signal_report.dart';
 
 abstract final class SignalSyncData {
+  static const authorityReports = <AuthorityReport>[
+    AuthorityReport(
+      reportId: 'SS-3021',
+      junctionName: 'Main Street & 4th Avenue',
+      faultType: 'Signal not changing',
+      dateLabel: 'Today · 9:20 AM',
+      status: AuthorityReportStatus.pending,
+      remarks: 'Awaiting the first authority review.',
+    ),
+    AuthorityReport(
+      reportId: 'SS-3020',
+      junctionName: 'Oak Street & 8th Avenue',
+      faultType: 'Incorrect timing',
+      dateLabel: 'Today · 9:05 AM',
+      status: AuthorityReportStatus.verified,
+      remarks: 'Signal timing issue confirmed from the submitted details.',
+    ),
+    AuthorityReport(
+      reportId: 'SS-3019',
+      junctionName: 'River Road & Pine Street',
+      faultType: 'Light is out',
+      dateLabel: 'Today · 8:42 AM',
+      status: AuthorityReportStatus.assigned,
+      remarks: 'Maintenance team assigned for an on-site inspection.',
+    ),
+    AuthorityReport(
+      reportId: 'SS-3018',
+      junctionName: 'Central Avenue & 2nd Street',
+      faultType: 'Damaged signal',
+      dateLabel: 'Today · 8:15 AM',
+      status: AuthorityReportStatus.resolved,
+      remarks: 'Signal was repaired and passed a function check.',
+    ),
+    AuthorityReport(
+      reportId: 'SS-3017',
+      junctionName: 'Maple Street & 6th Avenue',
+      faultType: 'Signal not changing',
+      dateLabel: 'Today · 7:56 AM',
+      status: AuthorityReportStatus.pending,
+      remarks: 'Report is queued for authority review.',
+    ),
+    AuthorityReport(
+      reportId: 'SS-3016',
+      junctionName: 'Broadway & 3rd Street',
+      faultType: 'Incorrect timing',
+      dateLabel: 'Yesterday · 4:32 PM',
+      status: AuthorityReportStatus.verified,
+      remarks: 'Reported timing mismatch verified by the authority team.',
+    ),
+    AuthorityReport(
+      reportId: 'SS-3015',
+      junctionName: 'Pine Street & 9th Avenue',
+      faultType: 'Light is out',
+      dateLabel: 'Yesterday · 3:48 PM',
+      status: AuthorityReportStatus.assigned,
+      remarks: 'Repair crew notified and assignment accepted.',
+    ),
+    AuthorityReport(
+      reportId: 'SS-3014',
+      junctionName: 'West Avenue & Hill Road',
+      faultType: 'Damaged signal',
+      dateLabel: 'Yesterday · 2:20 PM',
+      status: AuthorityReportStatus.pending,
+      remarks: 'Details are ready for a first review.',
+    ),
+    AuthorityReport(
+      reportId: 'SS-3013',
+      junctionName: 'Cedar Boulevard & 5th Street',
+      faultType: 'Signal not changing',
+      dateLabel: 'Yesterday · 11:10 AM',
+      status: AuthorityReportStatus.resolved,
+      remarks: 'Controller reset completed and the signal is operating.',
+    ),
+    AuthorityReport(
+      reportId: 'SS-3012',
+      junctionName: 'Lake Road & 1st Avenue',
+      faultType: 'Other',
+      dateLabel: 'Jun 28, 2026',
+      status: AuthorityReportStatus.resolved,
+      remarks: 'The reported issue was inspected and closed.',
+    ),
+  ];
+
+  static const weeklyReportCounts = <WeeklyReportCount>[
+    WeeklyReportCount(dayLabel: 'Mon', count: 5),
+    WeeklyReportCount(dayLabel: 'Tue', count: 8),
+    WeeklyReportCount(dayLabel: 'Wed', count: 6),
+    WeeklyReportCount(dayLabel: 'Thu', count: 9),
+    WeeklyReportCount(dayLabel: 'Fri', count: 12),
+    WeeklyReportCount(dayLabel: 'Sat', count: 7),
+    WeeklyReportCount(dayLabel: 'Sun', count: 10),
+  ];
+
   static const reportTrackingMilestones = <ReportTrackingMilestone>[
     ReportTrackingMilestone(
       stage: ReportTrackingStage.submitted,

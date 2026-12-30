@@ -200,6 +200,15 @@ class _RoleLoginScreenState extends State<RoleLoginScreen> {
                             label: const Text('Preview sample dashboard'),
                           ),
                         ],
+                        if (widget.role == SignalSyncRole.maintenanceTeam) ...[
+                          const SizedBox(height: AppSpacing.small),
+                          OutlinedButton.icon(
+                            onPressed: () => Navigator.of(context)
+                                .pushNamed(AppRoutes.maintenanceTeamDashboard),
+                            icon: const Icon(Icons.dashboard_outlined),
+                            label: const Text('Preview sample dashboard'),
+                          ),
+                        ],
                       ],
                     ),
                   ),

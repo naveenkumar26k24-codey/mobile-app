@@ -10,6 +10,7 @@ import '../screens/citizen_registration_screen.dart';
 import '../screens/dashboard_screen.dart';
 import '../screens/devices_screen.dart';
 import '../screens/location_selection_screen.dart';
+import '../screens/maintenance_team_dashboard_screen.dart';
 import '../screens/onboarding_screen.dart';
 import '../screens/role_login_screen.dart';
 import '../screens/role_selection_screen.dart';
@@ -41,6 +42,7 @@ abstract final class AppRoutes {
   static const authorityReportManagement = '/traffic-authority/reports';
   static const authorityReportVerification =
       '/traffic-authority/reports/verify';
+  static const maintenanceTeamDashboard = '/maintenance-team-dashboard';
 
   static String loginForRole(SignalSyncRole role) => switch (role) {
         SignalSyncRole.citizen => citizenLogin,
@@ -97,6 +99,8 @@ abstract final class AppRoutes {
             const AuthorityReportManagementScreen(),
           AppRoutes.authorityReportVerification =>
             _authorityReportVerificationPage(settings.arguments),
+          AppRoutes.maintenanceTeamDashboard =>
+            const MaintenanceTeamDashboardScreen(),
           AppRoutes.cameraCapture => const CameraCaptureScreen(),
           AppRoutes.locationSelection => const LocationSelectionScreen(),
           _ => const _NotFoundScreen(),

@@ -258,6 +258,85 @@ void main() {
     expect(find.text('10 reports'), findsOneWidget);
   });
 
+  testWidgets('maintenance team dashboard shows task lists and navigation',
+      (tester) async {
+    await tester.view.setPhysicalSize(const Size(390, 844));
+    await tester.view.setDevicePixelRatio(1);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: const RoleLoginScreen(role: SignalSyncRole.maintenanceTeam),
+        onGenerateRoute: (settings) => AppRoutes.onGenerateRoute(
+          settings: settings,
+          themeMode: ThemeMode.system,
+          onThemeModeChanged: (_) {},
+        ),
+      ),
+    );
+
+    final previewButton = find.text('Preview sample dashboard');
+    await tester.ensureVisible(previewButton);
+    await tester.tap(previewButton);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Maintenance Team Dashboard'), findsOneWidget);
+    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.byType(NavigationRail), findsNothing);
+    _expectMetricValue(tester, 'Assigned tasks', '3');
+    _expectMetricValue(tester, 'Pending repairs', '2');
+    _expectMetricValue(tester, 'Ongoing repairs', '2');
+    _expectMetricValue(tester, 'Completed repairs', '3');
+    expect(find.text('Assigned tasks'), findsWidgets);
+    expect(find.text('Pending repairs'), findsWidgets);
+    expect(find.text('Ongoing repairs'), findsWidgets);
+    expect(find.text('Completed repairs'), findsWidgets);
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Tasks'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey('maintenance-task-search')),
+      findsOneWidget,
+    );
+    final statusFilters = find.byKey(
+      const ValueKey('maintenance-task-status-filters'),
+    );
+    final ongoingFilter = find.descendant(
+      of: statusFilters,
+      matching: find.text('Ongoing'),
+    );
+    await tester.ensureVisible(ongoingFilter);
+    await tester.tap(ongoingFilter);
+    await tester.pumpAndSettle();
+    expect(find.text('MT-2184'), findsOneWidget);
+    expect(find.text('MT-2178'), findsOneWidget);
+    expect(find.text('MT-2193'), findsNothing);
+
+    await tester.enterText(
+      find.byKey(const ValueKey('maintenance-task-search')),
+      'MT-2184',
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('MT-2184'), findsOneWidget);
+    expect(find.text('MT-2178'), findsNothing);
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Team'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Signal Response Crew'), findsOneWidget);
+    expect(find.text('Jordan Patel'), findsOneWidget);
+  });
+
   testWidgets('login validates fields and handles demo actions locally',
       (tester) async {
     await tester.view.setPhysicalSize(const Size(390, 844));

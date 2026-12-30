@@ -46,6 +46,7 @@ lib/
     app_routes.dart
   screens/
     activity_screen.dart
+    camera_capture_screen.dart
     citizen_dashboard_screen.dart
     citizen_registration_screen.dart
     dashboard_screen.dart
@@ -102,8 +103,9 @@ Completing or skipping onboarding opens
 `AppRoutes.home` (`/home`), where the citizen dashboard offers reporting and
 tracking previews alongside My Reports, Notifications, and Profile tabs. The
 dashboard opens `/report-traffic-signal` for a validated report form with local
-photo selection. Submitting only shows a confirmation preview; no report or
-photo is uploaded or saved to an account. Direct named routes are also
+photo selection and a simulated camera capture/preview flow. Submitting only
+shows a confirmation preview; no report or photo is uploaded or saved to an
+account. Direct named routes are also
 available for `/overview`, `/devices`, `/activity`, and `/settings`.
 
 The onboarding and login screens are UI previews only; they do not submit reports

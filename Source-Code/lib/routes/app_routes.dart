@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/signal_sync_role.dart';
 import '../screens/activity_screen.dart';
+import '../screens/camera_capture_screen.dart';
 import '../screens/citizen_registration_screen.dart';
 import '../screens/dashboard_screen.dart';
 import '../screens/devices_screen.dart';
@@ -29,6 +30,7 @@ abstract final class AppRoutes {
   static const activity = '/activity';
   static const settings = '/settings';
   static const trafficSignalReport = '/report-traffic-signal';
+  static const cameraCapture = '/capture-signal-photo';
 
   static String loginForRole(SignalSyncRole role) => switch (role) {
         SignalSyncRole.citizen => citizenLogin,
@@ -36,12 +38,12 @@ abstract final class AppRoutes {
         SignalSyncRole.maintenanceTeam => maintenanceTeamLogin,
       };
 
-  static Route<void> onGenerateRoute({
+  static Route<dynamic> onGenerateRoute({
     required RouteSettings settings,
     required ThemeMode themeMode,
     required ValueChanged<ThemeMode> onThemeModeChanged,
   }) {
-    return PageRouteBuilder<void>(
+    return PageRouteBuilder<dynamic>(
       settings: settings,
       transitionDuration: const Duration(milliseconds: 380),
       reverseTransitionDuration: const Duration(milliseconds: 280),
@@ -79,6 +81,7 @@ abstract final class AppRoutes {
             onThemeModeChanged: onThemeModeChanged,
           ),
           AppRoutes.trafficSignalReport => const TrafficSignalReportScreen(),
+          AppRoutes.cameraCapture => const CameraCaptureScreen(),
           _ => const _NotFoundScreen(),
         };
       },

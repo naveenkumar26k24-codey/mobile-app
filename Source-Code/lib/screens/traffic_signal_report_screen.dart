@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../routes/app_routes.dart';
 import '../themes/app_spacing.dart';
 import '../widgets/page_frame.dart';
 
@@ -32,8 +33,12 @@ class _TrafficSignalReportScreenState extends State<TrafficSignalReportScreen> {
   final _locationController = TextEditingController();
   final _imagePicker = ImagePicker();
   final List<XFile> _photos = [];
+  final List<int> _demoPhotoIds = [];
   String? _faultType;
   bool _isPickingPhoto = false;
+  int _nextDemoPhotoId = 0;
+
+  int get _photoCount => _photos.length + _demoPhotoIds.length;
 
   @override
   void dispose() {
@@ -60,12 +65,8 @@ class _TrafficSignalReportScreenState extends State<TrafficSignalReportScreen> {
   }
 
   Future<void> _addPhoto() async {
-    if (_photos.length >= _maxPhotos) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('You can attach up to $_maxPhotos photos.'),
-        ),
-      );
+    if (_photoCount >= _maxPhotos) {
+      _showPhotoLimitMessage();
       return;
     }
 
@@ -91,8 +92,31 @@ class _TrafficSignalReportScreenState extends State<TrafficSignalReportScreen> {
     }
   }
 
+  Future<void> _openDemoCamera() async {
+    if (_photoCount >= _maxPhotos) {
+      _showPhotoLimitMessage();
+      return;
+    }
+
+    final captured = await Navigator.of(context)
+        .pushNamed<bool>(AppRoutes.cameraCapture);
+    if (captured == true && mounted) {
+      setState(() => _demoPhotoIds.add(++_nextDemoPhotoId));
+    }
+  }
+
+  void _showPhotoLimitMessage() {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('You can attach up to $_maxPhotos photos.')),
+    );
+  }
+
   void _removePhoto(int index) {
     setState(() => _photos.removeAt(index));
+  }
+
+  void _removeDemoPhoto(int id) {
+    setState(() => _demoPhotoIds.remove(id));
   }
 
   Future<void> _submit() async {
@@ -327,12 +351,16 @@ class _TrafficSignalReportScreenState extends State<TrafficSignalReportScreen> {
                       spacing: AppSpacing.small,
                       runSpacing: AppSpacing.small,
                       children: [
+                        for (final id in _demoPhotoIds)
+                          _DemoPhotoThumbnail(
+                            onRemove: () => _removeDemoPhoto(id),
+                          ),
                         for (var index = 0; index < _photos.length; index++)
                           _PhotoThumbnail(
                             photo: _photos[index],
                             onRemove: () => _removePhoto(index),
                           ),
-                        if (_photos.length < _maxPhotos)
+                        if (_photoCount < _maxPhotos) ...[
                           OutlinedButton.icon(
                             onPressed: _isPickingPhoto ? null : _addPhoto,
                             icon: _isPickingPhoto
@@ -348,6 +376,12 @@ class _TrafficSignalReportScreenState extends State<TrafficSignalReportScreen> {
                               _isPickingPhoto ? 'Opening…' : 'Add photo',
                             ),
                           ),
+                          OutlinedButton.icon(
+                            onPressed: _isPickingPhoto ? null : _openDemoCamera,
+                            icon: const Icon(Icons.photo_camera_outlined),
+                            label: const Text('Camera'),
+                          ),
+                        ],
                       ],
                     ),
                   ],
@@ -469,6 +503,104 @@ class _PhotoThumbnail extends StatelessWidget {
               onPressed: onRemove,
               icon: const Icon(Icons.close_rounded),
               visualDensity: VisualDensity.compact,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DemoPhotoThumbnail extends StatelessWidget {
+  const _DemoPhotoThumbnail({required this.onRemove});
+
+  final VoidCallback onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
+    return SizedBox(
+      width: 112,
+      height: 112,
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(14),
+              child: const _DemoPhotoScene(),
+            ),
+          ),
+          Positioned(
+            left: AppSpacing.xSmall,
+            right: AppSpacing.xSmall,
+            bottom: AppSpacing.xSmall,
+            child: Text(
+              'Demo capture',
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w700,
+                  ),
+            ),
+          ),
+          Positioned(
+            top: 0,
+            right: 0,
+            child: IconButton.filledTonal(
+              tooltip: 'Remove demo capture',
+              onPressed: onRemove,
+              icon: const Icon(Icons.close_rounded),
+              visualDensity: VisualDensity.compact,
+            ),
+          ),
+          Positioned.fill(
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: colors.outlineVariant),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DemoPhotoScene extends StatelessWidget {
+  const _DemoPhotoScene();
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [colors.secondary, colors.primary],
+        ),
+      ),
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Positioned(
+            bottom: 0,
+            left: 0,
+            right: 0,
+            height: 30,
+            child: ColoredBox(color: colors.onSurface.withValues(alpha: 0.65)),
+          ),
+          Positioned(
+            bottom: 23,
+            child: Icon(
+              Icons.traffic_rounded,
+              size: 62,
+              color: colors.surface,
             ),
           ),
         ],

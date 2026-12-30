@@ -316,6 +316,28 @@ void main() {
     expect(find.text('Date of fault *'), findsOneWidget);
     expect(find.text('Location *'), findsOneWidget);
     expect(find.text('Add photo'), findsOneWidget);
+    expect(find.text('Camera'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Camera'));
+    await tester.tap(find.text('Camera'));
+    await tester.pumpAndSettle();
+    expect(find.text('Simulated camera · No camera access'), findsOneWidget);
+    expect(find.text('Capture'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Capture photo'));
+    await tester.pumpAndSettle();
+    expect(find.text('DEMO PHOTO PREVIEW'), findsOneWidget);
+    expect(find.text('Retake'), findsOneWidget);
+    expect(find.text('Confirm'), findsOneWidget);
+
+    await tester.tap(find.text('Retake'));
+    await tester.pumpAndSettle();
+    expect(find.text('Capture'), findsOneWidget);
+    await tester.tap(find.byTooltip('Capture photo'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Confirm'));
+    await tester.pumpAndSettle();
+    expect(find.text('Demo capture'), findsOneWidget);
 
     await tester.ensureVisible(find.text('Submit report'));
     await tester.tap(find.text('Submit report'));

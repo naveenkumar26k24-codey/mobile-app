@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:signal_sync/app.dart';
+import 'package:signal_sync/models/signal_sync_role.dart';
 import 'package:signal_sync/routes/app_routes.dart';
+import 'package:signal_sync/screens/role_selection_screen.dart';
 import 'package:signal_sync/themes/app_colors.dart';
 
 Future<void> _launchDashboard(WidgetTester tester) async {
@@ -56,7 +58,7 @@ void main() {
     expect(find.text('All systems in sync'), findsOneWidget);
   });
 
-  testWidgets('welcome Login opens the demo login screen', (tester) async {
+  testWidgets('welcome Login opens the role selection screen', (tester) async {
     await tester.pumpWidget(const SignalSyncApp());
     await tester.pump(const Duration(seconds: 3));
     await tester.pumpAndSettle();
@@ -64,12 +66,35 @@ void main() {
     await tester.tap(find.text('Login'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Welcome back'), findsOneWidget);
-    expect(find.byType(TextField), findsNWidgets(2));
-    expect(
-      find.text('Demo only · Authentication is not connected'),
-      findsOneWidget,
+    expect(find.text('CHOOSE YOUR ROLE'), findsOneWidget);
+    expect(find.text('Citizen'), findsOneWidget);
+    expect(find.text('Traffic Authority'), findsOneWidget);
+    expect(find.text('Maintenance Team'), findsOneWidget);
+  });
+
+  testWidgets('each role opens its matching login screen', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: const RoleSelectionScreen(),
+        onGenerateRoute: (settings) => AppRoutes.onGenerateRoute(
+          settings: settings,
+          themeMode: ThemeMode.system,
+          onThemeModeChanged: (_) {},
+        ),
+      ),
     );
+
+    for (final role in SignalSyncRole.values) {
+      await tester.tap(find.text(role.title));
+      await tester.pumpAndSettle();
+
+      expect(find.text(role.signInTitle), findsOneWidget);
+      expect(find.text(role.accountLabel), findsOneWidget);
+      expect(find.text('Continue as ${role.title}'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Back to role selection'));
+      await tester.pumpAndSettle();
+    }
   });
 
   testWidgets('compact Android layout uses bottom navigation bar',

@@ -1,22 +1,28 @@
 import 'package:flutter/material.dart';
 
+import '../models/signal_sync_role.dart';
 import '../themes/app_spacing.dart';
 import '../widgets/signal_sync_logo.dart';
 
-class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key});
+class RoleLoginScreen extends StatefulWidget {
+  const RoleLoginScreen({
+    super.key,
+    required this.role,
+  });
+
+  final SignalSyncRole role;
 
   @override
-  State<LoginScreen> createState() => _LoginScreenState();
+  State<RoleLoginScreen> createState() => _RoleLoginScreenState();
 }
 
-class _LoginScreenState extends State<LoginScreen> {
-  final _emailController = TextEditingController();
+class _RoleLoginScreenState extends State<RoleLoginScreen> {
+  final _accountController = TextEditingController();
   final _passwordController = TextEditingController();
 
   @override
   void dispose() {
-    _emailController.dispose();
+    _accountController.dispose();
     _passwordController.dispose();
     super.dispose();
   }
@@ -24,19 +30,20 @@ class _LoginScreenState extends State<LoginScreen> {
   void _showDemoNotice() {
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
-        content: Text('Login is a visual demo. No account data is sent.'),
+        content: Text('Demo only · Sign-in is not connected'),
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
 
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
-          tooltip: 'Back',
+          tooltip: 'Back to role selection',
           onPressed: () => Navigator.of(context).maybePop(),
           icon: const Icon(Icons.arrow_back_rounded),
         ),
@@ -58,26 +65,28 @@ class _LoginScreenState extends State<LoginScreen> {
                   const Center(child: SignalSyncLogo(size: 72)),
                   const SizedBox(height: AppSpacing.large),
                   Text(
-                    'Welcome back',
+                    widget.role.signInTitle,
                     textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.headlineMedium,
+                    style: theme.textTheme.headlineMedium,
                   ),
                   const SizedBox(height: AppSpacing.small),
                   Text(
-                    'Log in to continue to SignalSync.',
+                    'Continue to your ${widget.role.title.toLowerCase()} workspace.',
                     textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                          color: colors.onSurfaceVariant,
-                        ),
+                    style: theme.textTheme.bodyLarge?.copyWith(
+                      color: colors.onSurfaceVariant,
+                    ),
                   ),
                   const SizedBox(height: AppSpacing.xLarge),
                   TextField(
-                    controller: _emailController,
-                    keyboardType: TextInputType.emailAddress,
+                    controller: _accountController,
+                    keyboardType: widget.role == SignalSyncRole.citizen
+                        ? TextInputType.text
+                        : TextInputType.emailAddress,
                     textInputAction: TextInputAction.next,
-                    decoration: const InputDecoration(
-                      labelText: 'Email address',
-                      prefixIcon: Icon(Icons.email_outlined),
+                    decoration: InputDecoration(
+                      labelText: widget.role.accountLabel,
+                      prefixIcon: const Icon(Icons.person_outline_rounded),
                     ),
                   ),
                   const SizedBox(height: AppSpacing.standard),
@@ -94,15 +103,15 @@ class _LoginScreenState extends State<LoginScreen> {
                   const SizedBox(height: AppSpacing.large),
                   FilledButton(
                     onPressed: _showDemoNotice,
-                    child: const Text('Login'),
+                    child: Text('Continue as ${widget.role.title}'),
                   ),
                   const SizedBox(height: AppSpacing.standard),
                   Text(
-                    'Demo only · Authentication is not connected',
+                    'Frontend preview · No account data is sent',
                     textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: colors.onSurfaceVariant,
-                        ),
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: colors.onSurfaceVariant,
+                    ),
                   ),
                 ],
               ),

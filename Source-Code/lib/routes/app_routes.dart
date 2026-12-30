@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
+import '../models/signal_sync_role.dart';
 import '../screens/activity_screen.dart';
 import '../screens/dashboard_screen.dart';
 import '../screens/devices_screen.dart';
-import '../screens/login_screen.dart';
 import '../screens/onboarding_screen.dart';
+import '../screens/role_login_screen.dart';
+import '../screens/role_selection_screen.dart';
 import '../screens/settings_screen.dart';
 import '../screens/signal_sync_shell.dart';
 import '../screens/splash_screen.dart';
@@ -15,11 +17,20 @@ abstract final class AppRoutes {
   static const welcome = '/welcome';
   static const onboarding = '/onboarding';
   static const login = '/login';
+  static const citizenLogin = '/login/citizen';
+  static const trafficAuthorityLogin = '/login/traffic-authority';
+  static const maintenanceTeamLogin = '/login/maintenance-team';
   static const home = '/home';
   static const overview = '/overview';
   static const devices = '/devices';
   static const activity = '/activity';
   static const settings = '/settings';
+
+  static String loginForRole(SignalSyncRole role) => switch (role) {
+        SignalSyncRole.citizen => citizenLogin,
+        SignalSyncRole.trafficAuthority => trafficAuthorityLogin,
+        SignalSyncRole.maintenanceTeam => maintenanceTeamLogin,
+      };
 
   static Route<void> onGenerateRoute({
     required RouteSettings settings,
@@ -35,7 +46,16 @@ abstract final class AppRoutes {
           AppRoutes.splash => const SplashScreen(),
           AppRoutes.welcome => const WelcomeScreen(),
           AppRoutes.onboarding => const OnboardingScreen(),
-          AppRoutes.login => const LoginScreen(),
+          AppRoutes.login => const RoleSelectionScreen(),
+          AppRoutes.citizenLogin => const RoleLoginScreen(
+              role: SignalSyncRole.citizen,
+            ),
+          AppRoutes.trafficAuthorityLogin => const RoleLoginScreen(
+              role: SignalSyncRole.trafficAuthority,
+            ),
+          AppRoutes.maintenanceTeamLogin => const RoleLoginScreen(
+              role: SignalSyncRole.maintenanceTeam,
+            ),
           AppRoutes.home => SignalSyncShell(
             themeMode: themeMode,
             onThemeModeChanged: onThemeModeChanged,

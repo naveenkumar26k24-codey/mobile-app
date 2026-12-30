@@ -41,14 +41,16 @@ lib/
   models/
     activity_item.dart
     device_info.dart
+    signal_sync_role.dart
   routes/
     app_routes.dart
   screens/
     activity_screen.dart
     dashboard_screen.dart
     devices_screen.dart
-    login_screen.dart
     onboarding_screen.dart
+    role_login_screen.dart
+    role_selection_screen.dart
     settings_screen.dart
     signal_sync_shell.dart
     splash_screen.dart
@@ -88,8 +90,10 @@ test/
 - `test/` contains widget tests for navigation and responsive layouts.
 
 The app starts at `/` (`AppRoutes.splash`), which automatically opens
-`/welcome`. The welcome screen links to the illustrated `/onboarding` flow and
-the demo `/login` screen. Completing or skipping onboarding opens
+`/welcome`. The welcome screen links to the illustrated `/onboarding` flow and `/login` role
+selection. Citizens, traffic authorities, and maintenance teams each get a
+role-specific login screen (`/login/citizen`, `/login/traffic-authority`, or
+`/login/maintenance-team`). Completing or skipping onboarding opens
 `AppRoutes.home` (`/home`). Direct named routes are also available for
 `/overview`, `/devices`, `/activity`, and `/settings`.
 

@@ -4,6 +4,17 @@ SignalSync is a frontend-only Flutter starter for an Android app. It uses Materi
 (light and dark themes), Android window-size responsiveness, and local mock data.
 There is no backend, database, or network integration.
 
+## Public-safety visual system
+
+The shared `themes/` tokens style the whole app with a deep navy foundation
+(`#163A59`), teal active/connectivity accents (`#087F8C`), amber attention
+surfaces (`#9A5700`), and distinct green/red success/error states. Light and dark
+themes keep text and control contrast aligned.
+Typography uses a clear Material type scale; buttons, text fields, cards, icons,
+navigation, and status tiles share consistent shapes and states. `AppSpacing`
+provides a 4 dp-based spacing scale used by responsive page padding and screen
+components.
+
 ## Open in VS Code
 
 1. Install the Flutter and Dart extensions and the Flutter SDK.
@@ -39,7 +50,9 @@ lib/
     settings_screen.dart
     signal_sync_shell.dart
   themes/
+    app_colors.dart
     app_theme.dart
+    app_spacing.dart
   utils/
     responsive.dart
   widgets/
@@ -63,7 +76,7 @@ test/
 - `dummy_data/` contains local in-memory sample records for the UI. Replace these
   sources with a repository/API later if the app gains a backend.
 - `routes/` centralizes route names and route-to-screen construction.
-- `themes/` defines the app's Material 3 light and dark themes.
+- `themes/` defines the Material 3 light/dark palette, status colors, and spacing tokens.
 - `utils/` holds shared layout helpers, including Android window-size behavior.
 - `test/` contains widget tests for navigation and responsive layouts.
 

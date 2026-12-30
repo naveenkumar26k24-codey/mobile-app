@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../dummy_data/signal_sync_data.dart';
+import '../themes/app_colors.dart';
+import '../themes/app_spacing.dart';
 import '../utils/responsive.dart';
 import '../widgets/activity_list_tile.dart';
 import '../widgets/info_tip_card.dart';
@@ -31,7 +33,7 @@ class DashboardScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               SectionHeader(
-                eyebrow: 'YOUR SPACE',
+                eyebrow: 'NETWORK STATUS',
                 title: 'Good morning, Alex',
                 subtitle: 'Here’s what’s happening across your devices.',
                 trailing: CircleAvatar(
@@ -46,27 +48,24 @@ class DashboardScreen extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(height: 28),
+              const SizedBox(height: AppSpacing.xLarge),
               if (isWide)
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     const Expanded(flex: 6, child: SyncStatusCard()),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      flex: 4,
-                      child: const InfoTipCard(),
-                    ),
+                    const SizedBox(width: AppSpacing.standard),
+                    const Expanded(flex: 4, child: InfoTipCard()),
                   ],
                 )
               else ...[
                 const SyncStatusCard(),
-                const SizedBox(height: 14),
+                const SizedBox(height: AppSpacing.medium),
                 const InfoTipCard(),
               ],
-              const SizedBox(height: 24),
+              const SizedBox(height: AppSpacing.large),
               Text('Your overview', style: Theme.of(context).textTheme.titleLarge),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpacing.medium),
               Row(
                 children: [
                   Expanded(
@@ -78,19 +77,19 @@ class DashboardScreen extends StatelessWidget {
                       color: colors.primary,
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  const Expanded(
+                  const SizedBox(width: AppSpacing.medium),
+                  Expanded(
                     child: MetricCard(
                       icon: Icons.bolt_rounded,
                       value: '98%',
                       label: 'Sync health',
                       footnote: 'Looking great',
-                      color: Color(0xFF16876B),
+                      color: AppColors.successFor(Theme.of(context)),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 28),
+              const SizedBox(height: AppSpacing.xLarge),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -104,7 +103,7 @@ class DashboardScreen extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: AppSpacing.xSmall),
               for (final item in SignalSyncData.activities.take(3))
                 ActivityListTile(item: item),
             ],

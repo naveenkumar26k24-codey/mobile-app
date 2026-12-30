@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../themes/app_spacing.dart';
 import '../utils/responsive.dart';
 
 /// Responsive, centered scrollable container with consistent Material 3 spacing.
@@ -66,9 +67,9 @@ class SectionHeader extends StatelessWidget {
                   fontWeight: FontWeight.w700,
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpacing.small),
               Text(title, style: theme.textTheme.headlineSmall),
-              const SizedBox(height: 6),
+              const SizedBox(height: AppSpacing.xSmall),
               Text(
                 subtitle,
                 style: theme.textTheme.bodyMedium?.copyWith(

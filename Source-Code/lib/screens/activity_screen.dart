@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../dummy_data/signal_sync_data.dart';
+import '../themes/app_spacing.dart';
 import '../widgets/activity_list_tile.dart';
 import '../widgets/page_frame.dart';
 
@@ -19,9 +20,9 @@ class ActivityScreen extends StatelessWidget {
             title: 'Recent activity',
             subtitle: 'A little history of what your devices have been up to.',
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: AppSpacing.large),
           for (var i = 0; i < SignalSyncData.activities.length; i++) ...[
-            if (i > 0) const SizedBox(height: 12),
+            if (i > 0) const SizedBox(height: AppSpacing.medium),
             ActivityListTile(
               item: SignalSyncData.activities[i],
               showFullTime: true,

@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../themes/app_colors.dart';
+import '../themes/app_spacing.dart';
+
 class SyncStatusCard extends StatelessWidget {
   const SyncStatusCard({super.key});
 
@@ -9,7 +12,7 @@ class SyncStatusCard extends StatelessWidget {
     return Card(
       color: colors.primary,
       child: Padding(
-        padding: const EdgeInsets.all(22),
+        padding: const EdgeInsets.all(AppSpacing.large),
         child: Row(
           children: [
             Container(
@@ -17,11 +20,14 @@ class SyncStatusCard extends StatelessWidget {
               height: 52,
               decoration: BoxDecoration(
                 color: colors.onPrimary.withValues(alpha: 0.16),
-                borderRadius: BorderRadius.circular(17),
+                borderRadius: BorderRadius.circular(16),
               ),
-              child: Icon(Icons.sync_rounded, color: colors.onPrimary),
+              child: Icon(
+                Icons.health_and_safety_rounded,
+                color: colors.onPrimary,
+              ),
             ),
-            const SizedBox(width: 16),
+            const SizedBox(width: AppSpacing.standard),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -33,7 +39,7 @@ class SyncStatusCard extends StatelessWidget {
                           fontWeight: FontWeight.w700,
                         ),
                   ),
-                  const SizedBox(height: 5),
+                  const SizedBox(height: AppSpacing.xSmall),
                   Text(
                     'Everything is up to date · Just now',
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
@@ -43,8 +49,11 @@ class SyncStatusCard extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(width: 8),
-            Icon(Icons.check_circle_rounded, color: colors.tertiaryContainer),
+            const SizedBox(width: AppSpacing.small),
+            Icon(
+              Icons.check_circle_rounded,
+              color: AppColors.successFor(Theme.of(context)),
+            ),
           ],
         ),
       ),

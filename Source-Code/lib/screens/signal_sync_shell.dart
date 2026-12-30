@@ -35,7 +35,7 @@ class _SignalSyncShellState extends State<SignalSyncShell> {
       label: 'Devices',
     ),
     NavigationDestination(
-      icon: Icon(Icons.history_rounded),
+      icon: Icon(Icons.history_outlined),
       selectedIcon: Icon(Icons.history_rounded),
       label: 'Activity',
     ),
@@ -83,7 +83,7 @@ class _SignalSyncShellState extends State<SignalSyncShell> {
                     leading: Padding(
                       padding: const EdgeInsets.only(top: 8, bottom: 20),
                       child: Icon(
-                        Icons.sync_rounded,
+                        Icons.health_and_safety_rounded,
                         color: Theme.of(context).colorScheme.primary,
                         size: 30,
                       ),

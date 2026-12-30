@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:signal_sync/app.dart';
 import 'package:signal_sync/routes/app_routes.dart';
+import 'package:signal_sync/themes/app_colors.dart';
 
 void main() {
   testWidgets('compact Android layout uses bottom navigation bar',
@@ -71,5 +72,21 @@ void main() {
     );
 
     expect(find.text('Your devices'), findsOneWidget);
+  });
+
+  testWidgets('app applies the Material 3 public-safety theme', (tester) async {
+    await tester.pumpWidget(const SignalSyncApp());
+
+    final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+
+    expect(app.theme?.useMaterial3, isTrue);
+    expect(app.theme?.colorScheme.primary, AppColors.navy);
+    expect(app.darkTheme?.brightness, Brightness.dark);
+    expect(app.theme?.cardTheme.shape, isNotNull);
+    expect(app.theme?.inputDecorationTheme.focusedBorder, isNotNull);
+    expect(
+      app.theme?.elevatedButtonTheme.style?.minimumSize?.resolve({})?.height,
+      48,
+    );
   });
 }

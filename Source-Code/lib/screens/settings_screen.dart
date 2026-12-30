@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../themes/app_spacing.dart';
 import '../widgets/page_frame.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -32,10 +33,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
             title: 'Settings',
             subtitle: 'Make SignalSync work the way you like.',
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: AppSpacing.large),
           Card(
             child: Padding(
-              padding: const EdgeInsets.all(18),
+              padding: const EdgeInsets.all(AppSpacing.standard),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -43,14 +44,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     'Appearance',
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: AppSpacing.xSmall),
                   Text(
                     'Choose Material 3 light, dark, or system theme.',
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: AppSpacing.medium),
                   SizedBox(
                     width: double.infinity,
                     child: SegmentedButton<ThemeMode>(
@@ -80,7 +81,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.standard),
           Card(
             child: Column(
               children: [
@@ -101,7 +102,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ],
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.standard),
           Card(
             child: ListTile(
               leading: const Icon(Icons.info_outline_rounded),

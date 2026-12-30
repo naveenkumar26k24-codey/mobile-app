@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../themes/app_spacing.dart';
+
 /// Material 3 window size classes tailored for Android phones, foldables,
 /// and tablets.
 enum ScreenSizeClass {
@@ -30,11 +32,20 @@ abstract final class Responsive {
   static EdgeInsets pagePadding(double width) {
     return switch (sizeClassForWidth(width)) {
       ScreenSizeClass.compact =>
-        const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+        const EdgeInsets.symmetric(
+          horizontal: AppSpacing.standard,
+          vertical: AppSpacing.mediumLarge,
+        ),
       ScreenSizeClass.medium =>
-        const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+        const EdgeInsets.symmetric(
+          horizontal: AppSpacing.large,
+          vertical: AppSpacing.large,
+        ),
       ScreenSizeClass.expanded =>
-        const EdgeInsets.symmetric(horizontal: 32, vertical: 28),
+        const EdgeInsets.symmetric(
+          horizontal: AppSpacing.xLarge,
+          vertical: AppSpacing.large,
+        ),
     };
   }
 

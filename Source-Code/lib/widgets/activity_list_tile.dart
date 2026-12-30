@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/activity_item.dart';
+import '../themes/app_spacing.dart';
 
 class ActivityListTile extends StatelessWidget {
   const ActivityListTile({
@@ -23,7 +24,7 @@ class ActivityListTile extends StatelessWidget {
     };
 
     return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+      contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.xSmall),
       leading: CircleAvatar(
         backgroundColor: colors.secondaryContainer,
         child: Icon(icon, size: 20, color: colors.onSecondaryContainer),

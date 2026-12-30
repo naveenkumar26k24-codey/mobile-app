@@ -41,6 +41,7 @@ lib/
   models/
     activity_item.dart
     device_info.dart
+    signal_location.dart
     signal_sync_role.dart
   routes/
     app_routes.dart
@@ -51,6 +52,7 @@ lib/
     citizen_registration_screen.dart
     dashboard_screen.dart
     devices_screen.dart
+    location_selection_screen.dart
     onboarding_screen.dart
     role_login_screen.dart
     role_selection_screen.dart
@@ -104,7 +106,8 @@ Completing or skipping onboarding opens
 tracking previews alongside My Reports, Notifications, and Profile tabs. The
 dashboard opens `/report-traffic-signal` for a validated report form with local
 photo selection, image previews, replace/remove controls, and a simulated
-camera capture/preview flow. Submitting only
+camera capture/preview flow. Its map location chooser uses sample junction and
+coordinate data without requesting device GPS. Submitting only
 shows a confirmation preview; no report or photo is uploaded or saved to an
 account. Direct named routes are also
 available for `/overview`, `/devices`, `/activity`, and `/settings`.

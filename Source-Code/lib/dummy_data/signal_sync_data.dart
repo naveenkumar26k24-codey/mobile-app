@@ -1,7 +1,23 @@
 import '../models/activity_item.dart';
 import '../models/device_info.dart';
+import '../models/signal_location.dart';
 
 abstract final class SignalSyncData {
+  static const signalLocations = <SignalLocation>[
+    SignalLocation(
+      junctionName: 'Main Street & 4th Avenue',
+      address: 'Springfield, IL',
+      latitude: 39.78170,
+      longitude: -89.65010,
+    ),
+    SignalLocation(
+      junctionName: 'Oak Street & 8th Avenue',
+      address: 'Springfield, IL',
+      latitude: 39.78320,
+      longitude: -89.64850,
+    ),
+  ];
+
   static const devices = <DeviceInfo>[
     DeviceInfo(
       kind: DeviceKind.phone,

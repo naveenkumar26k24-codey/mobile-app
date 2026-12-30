@@ -315,8 +315,32 @@ void main() {
     expect(find.text('Description *'), findsOneWidget);
     expect(find.text('Date of fault *'), findsOneWidget);
     expect(find.text('Location *'), findsOneWidget);
+    expect(find.text('Choose on map'), findsOneWidget);
     expect(find.text('Choose from gallery'), findsOneWidget);
     expect(find.text('Camera demo'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Choose on map'));
+    await tester.tap(find.text('Choose on map'));
+    await tester.pumpAndSettle();
+    expect(find.text('Choose an intersection'), findsOneWidget);
+    expect(find.text('SAMPLE MAP'), findsOneWidget);
+    expect(find.text('39.78170'), findsOneWidget);
+    await tester.tap(find.byTooltip('Oak Street & 8th Avenue'));
+    await tester.pumpAndSettle();
+    expect(find.text('Oak Street & 8th Avenue'), findsOneWidget);
+    expect(find.text('39.78320'), findsOneWidget);
+    await tester.tap(find.text('Use current location'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sample current location selected.'), findsOneWidget);
+    await tester.ensureVisible(find.text('Use this location'));
+    await tester.tap(find.text('Use this location'));
+    await tester.pumpAndSettle();
+    final locationField = find.byKey(const ValueKey('report-location'));
+    expect(
+      tester.widget<TextFormField>(locationField).controller!.text,
+      'Main Street & 4th Avenue, Springfield, IL',
+    );
+    await tester.enterText(locationField, '');
 
     await tester.ensureVisible(find.text('Camera demo'));
     await tester.tap(find.text('Camera demo'));

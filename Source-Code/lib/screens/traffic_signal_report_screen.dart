@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../models/signal_location.dart';
 import '../routes/app_routes.dart';
 import '../themes/app_spacing.dart';
 import '../widgets/page_frame.dart';
@@ -35,6 +36,7 @@ class _TrafficSignalReportScreenState extends State<TrafficSignalReportScreen> {
   final List<XFile> _photos = [];
   final List<int> _demoPhotoIds = [];
   String? _faultType;
+  SignalLocation? _selectedLocation;
   bool _isPickingPhoto = false;
   int _nextDemoPhotoId = 0;
 
@@ -131,6 +133,17 @@ class _TrafficSignalReportScreenState extends State<TrafficSignalReportScreen> {
     }
   }
 
+  Future<void> _chooseLocation() async {
+    final location = await Navigator.of(context)
+        .pushNamed<SignalLocation>(AppRoutes.locationSelection);
+    if (location != null && mounted) {
+      setState(() {
+        _selectedLocation = location;
+        _locationController.text = location.formLabel;
+      });
+    }
+  }
+
   void _showPhotoLimitMessage() {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text('You can attach up to $_maxPhotos photos.')),
@@ -175,6 +188,7 @@ class _TrafficSignalReportScreenState extends State<TrafficSignalReportScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final selectedLocation = _selectedLocation;
 
     return Scaffold(
       appBar: AppBar(
@@ -348,12 +362,37 @@ class _TrafficSignalReportScreenState extends State<TrafficSignalReportScreen> {
                       textInputAction: TextInputAction.next,
                       validator: (value) =>
                           _requiredText(value, 'a location'),
+                      onChanged: (_) {
+                        if (_selectedLocation != null) {
+                          setState(() => _selectedLocation = null);
+                        }
+                      },
                       decoration: const InputDecoration(
                         labelText: 'Location *',
                         hintText: 'Street address or nearby landmark',
                         prefixIcon: Icon(Icons.place_outlined),
                       ),
                     ),
+                    const SizedBox(height: AppSpacing.small),
+                    OutlinedButton.icon(
+                      onPressed: _chooseLocation,
+                      icon: const Icon(Icons.map_outlined),
+                      label: Text(
+                        selectedLocation == null
+                            ? 'Choose on map'
+                            : 'Change map location',
+                      ),
+                    ),
+                    if (selectedLocation != null) ...[
+                      const SizedBox(height: AppSpacing.small),
+                      Text(
+                        'Selected coordinates · '
+                        '${selectedLocation.coordinateLabel}',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colors.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),

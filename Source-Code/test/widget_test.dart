@@ -9,24 +9,67 @@ Future<void> _launchDashboard(WidgetTester tester) async {
   await tester.pumpWidget(const SignalSyncApp());
   await tester.pump(const Duration(seconds: 3));
   await tester.pumpAndSettle();
-  await tester.tap(find.text('Get started'));
+  await tester.tap(find.text('Get Started'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Skip'));
   await tester.pumpAndSettle();
 }
 
 void main() {
-  testWidgets('splash animates and automatically opens welcome',
+  testWidgets('splash automatically opens traffic-safety welcome',
       (tester) async {
     await tester.pumpWidget(const SignalSyncApp());
 
     expect(find.text('STAY CONNECTED. STAY READY.'), findsOneWidget);
     expect(find.byType(LinearProgressIndicator), findsOneWidget);
-    expect(find.text('Welcome to SignalSync'), findsNothing);
+    expect(find.text('CITIZEN-POWERED STREET SAFETY'), findsNothing);
 
     await tester.pump(const Duration(seconds: 3));
     await tester.pumpAndSettle();
 
-    expect(find.text('Welcome to SignalSync'), findsOneWidget);
-    expect(find.text('Get started'), findsOneWidget);
+    expect(find.text('CITIZEN-POWERED STREET SAFETY'), findsOneWidget);
+    expect(find.text('Get Started'), findsOneWidget);
+    expect(find.text('Login'), findsOneWidget);
+  });
+
+  testWidgets('welcome starts the illustrated onboarding flow',
+      (tester) async {
+    await tester.pumpWidget(const SignalSyncApp());
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Get Started'));
+    await tester.pumpAndSettle();
+    expect(find.text('Spot a signal problem'), findsOneWidget);
+
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pinpoint the location'), findsOneWidget);
+
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    expect(find.text('Follow the progress'), findsOneWidget);
+    expect(find.text('Continue'), findsOneWidget);
+
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+    expect(find.text('All systems in sync'), findsOneWidget);
+  });
+
+  testWidgets('welcome Login opens the demo login screen', (tester) async {
+    await tester.pumpWidget(const SignalSyncApp());
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Login'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Welcome back'), findsOneWidget);
+    expect(find.byType(TextField), findsNWidgets(2));
+    expect(
+      find.text('Demo only · Authentication is not connected'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('compact Android layout uses bottom navigation bar',

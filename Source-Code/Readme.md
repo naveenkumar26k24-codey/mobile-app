@@ -47,6 +47,8 @@ lib/
     activity_screen.dart
     dashboard_screen.dart
     devices_screen.dart
+    login_screen.dart
+    onboarding_screen.dart
     settings_screen.dart
     signal_sync_shell.dart
     splash_screen.dart
@@ -65,6 +67,7 @@ lib/
     page_frame.dart
     signal_sync_logo.dart
     sync_status_card.dart
+    traffic_report_illustration.dart
 test/
   widget_test.dart
 ```
@@ -73,7 +76,8 @@ test/
 
 - `screens/` contains complete pages and the adaptive app shell.
 - `widgets/` contains reusable UI pieces shared across screens, such as the app
-  logo, tiles, status cards, section headers, and page layout.
+  logo, traffic-report illustrations, tiles, status cards, section headers, and
+  page layout.
 - `models/` defines typed frontend data shapes and enums without storing sample
   collections.
 - `dummy_data/` contains local in-memory sample records for the UI. Replace these
@@ -84,9 +88,13 @@ test/
 - `test/` contains widget tests for navigation and responsive layouts.
 
 The app starts at `/` (`AppRoutes.splash`), which automatically opens
-`/welcome`. The welcome screen's action opens `AppRoutes.home` (`/home`). Direct
-named routes are also available for `/overview`, `/devices`, `/activity`, and
-`/settings`.
+`/welcome`. The welcome screen links to the illustrated `/onboarding` flow and
+the demo `/login` screen. Completing or skipping onboarding opens
+`AppRoutes.home` (`/home`). Direct named routes are also available for
+`/overview`, `/devices`, `/activity`, and `/settings`.
+
+The onboarding and login screens are UI previews only; they do not submit reports
+or authenticate users.
 
 ## Responsiveness
 

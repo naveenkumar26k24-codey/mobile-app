@@ -17,8 +17,12 @@ class RoleLoginScreen extends StatefulWidget {
 }
 
 class _RoleLoginScreenState extends State<RoleLoginScreen> {
+  final _formKey = GlobalKey<FormState>();
+  final _emailFieldKey = GlobalKey<FormFieldState<String>>();
   final _accountController = TextEditingController();
   final _passwordController = TextEditingController();
+  bool _passwordVisible = false;
+  String? _loginError;
 
   @override
   void dispose() {
@@ -27,10 +31,37 @@ class _RoleLoginScreenState extends State<RoleLoginScreen> {
     super.dispose();
   }
 
-  void _showDemoNotice() {
+  String? _validateEmail(String? value) {
+    final email = value?.trim() ?? '';
+    if (email.isEmpty) return 'Enter your email address.';
+    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
+      return 'Enter a valid email address.';
+    }
+    return null;
+  }
+
+  String? _validatePassword(String? value) {
+    if (value == null || value.isEmpty) return 'Enter your password.';
+    if (value.length < 8) return 'Use at least 8 characters.';
+    return null;
+  }
+
+  void _submit() {
+    FocusScope.of(context).unfocus();
+    final isValid = _formKey.currentState?.validate() ?? false;
+    setState(() {
+      _loginError = isValid
+          ? 'Demo login unavailable: authentication is not connected.'
+          : null;
+    });
+  }
+
+  void _forgotPassword() {
+    if (!(_emailFieldKey.currentState?.validate() ?? false)) return;
+
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
-        content: Text('Demo only · Sign-in is not connected'),
+        content: Text('Password reset is demo-only; no email was sent.'),
       ),
     );
   }
@@ -78,34 +109,91 @@ class _RoleLoginScreenState extends State<RoleLoginScreen> {
                     ),
                   ),
                   const SizedBox(height: AppSpacing.xLarge),
-                  TextField(
-                    controller: _accountController,
-                    keyboardType: widget.role == SignalSyncRole.citizen
-                        ? TextInputType.text
-                        : TextInputType.emailAddress,
-                    textInputAction: TextInputAction.next,
-                    decoration: InputDecoration(
-                      labelText: widget.role.accountLabel,
-                      prefixIcon: const Icon(Icons.person_outline_rounded),
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.standard),
-                  TextField(
-                    controller: _passwordController,
-                    obscureText: true,
-                    textInputAction: TextInputAction.done,
-                    onSubmitted: (_) => _showDemoNotice(),
-                    decoration: const InputDecoration(
-                      labelText: 'Password',
-                      prefixIcon: Icon(Icons.lock_outline_rounded),
+                  Form(
+                    key: _formKey,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        TextFormField(
+                          key: _emailFieldKey,
+                          controller: _accountController,
+                          keyboardType: TextInputType.emailAddress,
+                          textInputAction: TextInputAction.next,
+                          autofillHints: const [AutofillHints.email],
+                          validator: _validateEmail,
+                          onChanged: (_) {
+                            if (_loginError != null) {
+                              setState(() => _loginError = null);
+                            }
+                          },
+                          decoration: InputDecoration(
+                            labelText: widget.role.accountLabel,
+                            prefixIcon:
+                                const Icon(Icons.email_outlined),
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.standard),
+                        TextFormField(
+                          key: const ValueKey('login-password'),
+                          controller: _passwordController,
+                          obscureText: !_passwordVisible,
+                          textInputAction: TextInputAction.done,
+                          autofillHints: const [AutofillHints.password],
+                          validator: _validatePassword,
+                          onFieldSubmitted: (_) => _submit(),
+                          onChanged: (_) {
+                            if (_loginError != null) {
+                              setState(() => _loginError = null);
+                            }
+                          },
+                          decoration: InputDecoration(
+                            labelText: 'Password',
+                            prefixIcon:
+                                const Icon(Icons.lock_outline_rounded),
+                            suffixIcon: IconButton(
+                              tooltip: _passwordVisible
+                                  ? 'Hide password'
+                                  : 'Show password',
+                              onPressed: () => setState(
+                                () => _passwordVisible = !_passwordVisible,
+                              ),
+                              icon: Icon(
+                                _passwordVisible
+                                    ? Icons.visibility_off_outlined
+                                    : Icons.visibility_outlined,
+                              ),
+                            ),
+                          ),
+                        ),
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: TextButton(
+                            onPressed: _forgotPassword,
+                            child: const Text('Forgot password?'),
+                          ),
+                        ),
+                        AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 220),
+                          switchInCurve: Curves.easeOut,
+                          switchOutCurve: Curves.easeIn,
+                          child: _loginError == null
+                              ? const SizedBox.shrink(
+                                  key: ValueKey('no-login-error'),
+                                )
+                              : _LoginErrorBanner(
+                                  key: const ValueKey('login-error'),
+                                  message: _loginError!,
+                                ),
+                        ),
+                        const SizedBox(height: AppSpacing.standard),
+                        FilledButton(
+                          onPressed: _submit,
+                          child: const Text('Login'),
+                        ),
+                      ],
                     ),
                   ),
                   const SizedBox(height: AppSpacing.large),
-                  FilledButton(
-                    onPressed: _showDemoNotice,
-                    child: Text('Continue as ${widget.role.title}'),
-                  ),
-                  const SizedBox(height: AppSpacing.standard),
                   Text(
                     'Frontend preview · No account data is sent',
                     textAlign: TextAlign.center,
@@ -118,6 +206,43 @@ class _RoleLoginScreenState extends State<RoleLoginScreen> {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _LoginErrorBanner extends StatelessWidget {
+  const _LoginErrorBanner({
+    super.key,
+    required this.message,
+  });
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.medium),
+      decoration: BoxDecoration(
+        color: colors.errorContainer,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(Icons.error_outline_rounded, color: colors.onErrorContainer),
+          const SizedBox(width: AppSpacing.small),
+          Expanded(
+            child: Text(
+              message,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: colors.onErrorContainer,
+                  ),
+            ),
+          ),
+        ],
       ),
     );
   }

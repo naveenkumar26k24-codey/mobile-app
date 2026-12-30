@@ -98,7 +98,8 @@ role-specific login screen (`/login/citizen`, `/login/traffic-authority`, or
 `/overview`, `/devices`, `/activity`, and `/settings`.
 
 The onboarding and login screens are UI previews only; they do not submit reports
-or authenticate users.
+or authenticate users. Login email/password validation is local to the form, and
+the login and password-reset actions display demo feedback without sending data.
 
 ## Responsiveness
 

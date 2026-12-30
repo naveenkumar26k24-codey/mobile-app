@@ -27,7 +27,7 @@ extension SignalSyncRoleDetails on SignalSyncRole {
       };
 
   String get accountLabel => switch (this) {
-        SignalSyncRole.citizen => 'Email or phone',
+        SignalSyncRole.citizen => 'Email address',
         SignalSyncRole.trafficAuthority => 'Work email',
         SignalSyncRole.maintenanceTeam => 'Team email',
       };

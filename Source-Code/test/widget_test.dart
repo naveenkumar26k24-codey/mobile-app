@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:signal_sync/app.dart';
 import 'package:signal_sync/models/signal_sync_role.dart';
 import 'package:signal_sync/routes/app_routes.dart';
+import 'package:signal_sync/screens/role_login_screen.dart';
 import 'package:signal_sync/screens/role_selection_screen.dart';
 import 'package:signal_sync/themes/app_colors.dart';
 
@@ -90,11 +91,72 @@ void main() {
 
       expect(find.text(role.signInTitle), findsOneWidget);
       expect(find.text(role.accountLabel), findsOneWidget);
-      expect(find.text('Continue as ${role.title}'), findsOneWidget);
+      expect(find.text('Login'), findsOneWidget);
 
       await tester.tap(find.byTooltip('Back to role selection'));
       await tester.pumpAndSettle();
     }
+  });
+
+  testWidgets('login validates fields and handles demo actions locally',
+      (tester) async {
+    await tester.view.setPhysicalSize(const Size(390, 844));
+    await tester.view.setDevicePixelRatio(1);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: RoleLoginScreen(role: SignalSyncRole.citizen),
+      ),
+    );
+
+    await tester.tap(find.text('Login'));
+    await tester.pumpAndSettle();
+    expect(find.text('Enter your email address.'), findsOneWidget);
+    expect(find.text('Enter your password.'), findsOneWidget);
+
+    await tester.enterText(
+      find.byType(TextFormField).first,
+      'not-an-email',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('login-password')),
+      'short',
+    );
+    await tester.tap(find.text('Login'));
+    await tester.pumpAndSettle();
+    expect(find.text('Enter a valid email address.'), findsOneWidget);
+    expect(find.text('Use at least 8 characters.'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Show password'));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<TextFormField>(
+        find.byKey(const ValueKey('login-password')),
+      ).obscureText,
+      isFalse,
+    );
+
+    await tester.enterText(find.byType(TextFormField).first, 'citizen@example.org');
+    await tester.enterText(
+      find.byKey(const ValueKey('login-password')),
+      'SafeSignal123',
+    );
+    await tester.tap(find.text('Login'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Demo login unavailable: authentication is not connected.'),
+      findsOneWidget,
+    );
+
+    await tester.ensureVisible(find.text('Forgot password?'));
+    await tester.tap(find.text('Forgot password?'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Password reset is demo-only; no email was sent.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('compact Android layout uses bottom navigation bar',

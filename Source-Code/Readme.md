@@ -43,6 +43,7 @@ lib/
     device_info.dart
     signal_location.dart
     signal_sync_role.dart
+    traffic_signal_report.dart
   routes/
     app_routes.dart
   screens/
@@ -93,7 +94,7 @@ test/
 - `routes/` centralizes route names and route-to-screen construction.
 - `themes/` defines the Material 3 light/dark palette, status colors, and spacing tokens.
 - `utils/` holds shared layout helpers, including Android window-size behavior.
-- `test/` contains widget tests for navigation and responsive layouts.
+- `test/` contains widget tests for navigation, report filters, and responsive layouts.
 
 The app starts at `/` (`AppRoutes.splash`), which automatically opens
 `/welcome`. The welcome screen links to the illustrated `/onboarding` flow and `/login` role
@@ -109,7 +110,8 @@ photo selection, image previews, replace/remove controls, and a simulated
 camera capture/preview flow. Its map location chooser uses sample junction and
 coordinate data without requesting device GPS. Submitting only
 shows a confirmation preview; no report or photo is uploaded or saved to an
-account. Direct named routes are also
+account. My Reports searches the local sample reports and filters by fault type.
+Direct named routes are also
 available for `/overview`, `/devices`, `/activity`, and `/settings`.
 
 The onboarding and login screens are UI previews only; they do not submit reports

@@ -1,8 +1,60 @@
 import '../models/activity_item.dart';
 import '../models/device_info.dart';
 import '../models/signal_location.dart';
+import '../models/traffic_signal_report.dart';
 
 abstract final class SignalSyncData {
+  static const trafficSignalReports = <TrafficSignalReport>[
+    TrafficSignalReport(
+      reportId: 'SS-2048',
+      junctionName: 'Main Street & 4th Avenue',
+      faultType: 'Signal not changing',
+      dateLabel: 'Today · 9:20 AM',
+      photoCaption: 'Main Street signal',
+      status: SignalReportStatus.teamAssigned,
+    ),
+    TrafficSignalReport(
+      reportId: 'SS-2041',
+      junctionName: 'Oak Street & 8th Avenue',
+      faultType: 'Incorrect timing',
+      dateLabel: 'Jun 28, 2026',
+      photoCaption: 'Oak Street intersection',
+      status: SignalReportStatus.resolved,
+    ),
+    TrafficSignalReport(
+      reportId: 'SS-2039',
+      junctionName: 'River Road & Pine Street',
+      faultType: 'Light is out',
+      dateLabel: 'Jun 26, 2026',
+      photoCaption: 'River Road traffic light',
+      status: SignalReportStatus.underReview,
+    ),
+    TrafficSignalReport(
+      reportId: 'SS-2036',
+      junctionName: 'Central Avenue & 2nd Street',
+      faultType: 'Damaged signal',
+      dateLabel: 'Jun 24, 2026',
+      photoCaption: 'Central Avenue signal post',
+      status: SignalReportStatus.submitted,
+    ),
+    TrafficSignalReport(
+      reportId: 'SS-2028',
+      junctionName: 'Main Street & 3rd Avenue',
+      faultType: 'Signal not changing',
+      dateLabel: 'Jun 21, 2026',
+      photoCaption: 'Main Street crossing',
+      status: SignalReportStatus.resolved,
+    ),
+    TrafficSignalReport(
+      reportId: 'SS-2022',
+      junctionName: 'Oak Street & 7th Avenue',
+      faultType: 'Other',
+      dateLabel: 'Jun 18, 2026',
+      photoCaption: 'Oak Street signal',
+      status: SignalReportStatus.resolved,
+    ),
+  ];
+
   static const signalLocations = <SignalLocation>[
     SignalLocation(
       junctionName: 'Main Street & 4th Avenue',

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../dummy_data/signal_sync_data.dart';
+import '../models/traffic_signal_report.dart';
 import '../themes/app_colors.dart';
 import '../themes/app_spacing.dart';
 import '../widgets/page_frame.dart';
@@ -22,6 +24,13 @@ class CitizenDashboardScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final reports = SignalSyncData.trafficSignalReports;
+    final activeReports = reports
+        .where((report) => report.status != SignalReportStatus.resolved)
+        .length;
+    final resolvedReports = reports
+        .where((report) => report.status == SignalReportStatus.resolved)
+        .length;
 
     return PageFrame(
       child: Column(
@@ -90,21 +99,21 @@ class CitizenDashboardScreen extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.small),
-          const Row(
+          Row(
             children: [
               Expanded(
                 child: _ReportMetricCard(
                   icon: Icons.pending_actions_rounded,
-                  value: '1',
+                  value: '$activeReports',
                   label: 'In progress',
                   color: AppColors.amber,
                 ),
               ),
-              SizedBox(width: AppSpacing.medium),
+              const SizedBox(width: AppSpacing.medium),
               Expanded(
                 child: _ReportMetricCard(
                   icon: Icons.task_alt_rounded,
-                  value: '5',
+                  value: '$resolvedReports',
                   label: 'Resolved',
                   color: AppColors.success,
                 ),
@@ -134,60 +143,413 @@ class CitizenDashboardScreen extends StatelessWidget {
   }
 }
 
-class CitizenReportsScreen extends StatelessWidget {
-  const CitizenReportsScreen({super.key, required this.onTrackReport});
+class CitizenReportsScreen extends StatefulWidget {
+  const CitizenReportsScreen({
+    super.key,
+    required this.onOpenReport,
+  });
 
-  final VoidCallback onTrackReport;
+  final ValueChanged<TrafficSignalReport> onOpenReport;
+
+  @override
+  State<CitizenReportsScreen> createState() => _CitizenReportsScreenState();
+}
+
+class _CitizenReportsScreenState extends State<CitizenReportsScreen> {
+  static const _allCategories = 'All';
+
+  final _searchController = TextEditingController();
+  String _selectedCategory = _allCategories;
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  void _clearFilters() {
+    _searchController.clear();
+    setState(() => _selectedCategory = _allCategories);
+  }
+
+  void _clearSearch() {
+    _searchController.clear();
+    setState(() {});
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final query = _searchController.text.trim().toLowerCase();
+    final categories = <String>{
+      _allCategories,
+      ...SignalSyncData.trafficSignalReports.map((report) => report.faultType),
+    };
+    final reports = SignalSyncData.trafficSignalReports.where((report) {
+      final matchesCategory = _selectedCategory == _allCategories ||
+          report.faultType == _selectedCategory;
+      final searchableValues = [
+        report.reportId,
+        report.junctionName,
+        report.faultType,
+        report.status.label,
+        report.dateLabel,
+      ];
+      final matchesSearch = query.isEmpty ||
+          searchableValues.any((value) => value.toLowerCase().contains(query));
+
+      return matchesCategory && matchesSearch;
+    }).toList();
+    final reportCountLabel = reports.length == 1 ? 'report' : 'reports';
 
     return PageFrame(
+      maxWidth: 960,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const SectionHeader(
             eyebrow: 'YOUR CONTRIBUTION',
             title: 'My reports',
-            subtitle: 'Follow the progress of the issues you have shared.',
+            subtitle: 'Search and follow the signal issues you have shared.',
           ),
           const SizedBox(height: AppSpacing.large),
-          _TrackedReportCard(onPressed: onTrackReport),
-          const SizedBox(height: AppSpacing.medium),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.standard),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(
-                    Icons.task_alt_rounded,
-                    color: AppColors.successFor(theme),
-                  ),
-                  const SizedBox(width: AppSpacing.standard),
-                  const Expanded(
-                    child: _ReportDetails(
-                      reportId: 'SS-2041',
-                      title: 'Signal timing issue',
-                      location: 'Oak Street & 8th Avenue',
-                      status: 'Resolved',
-                      updated: 'Resolved yesterday',
-                      isResolved: true,
+          TextField(
+            key: const ValueKey('reports-search'),
+            controller: _searchController,
+            textInputAction: TextInputAction.search,
+            onChanged: (_) => setState(() {}),
+            decoration: InputDecoration(
+              labelText: 'Search reports',
+              hintText: 'Report ID, junction, fault, or status',
+              prefixIcon: const Icon(Icons.search_rounded),
+              suffixIcon: _searchController.text.isEmpty
+                  ? null
+                  : IconButton(
+                      tooltip: 'Clear search',
+                      onPressed: _clearSearch,
+                      icon: const Icon(Icons.close_rounded),
                     ),
-                  ),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.standard),
+          Text('Filter by fault type', style: theme.textTheme.titleSmall),
+          const SizedBox(height: AppSpacing.small),
+          SizedBox(
+            height: 48,
+            child: SingleChildScrollView(
+              key: const ValueKey('reports-category-filters'),
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  for (final category in categories)
+                    Padding(
+                      padding: const EdgeInsets.only(right: AppSpacing.small),
+                      child: ChoiceChip(
+                        label: Text(category),
+                        selected: _selectedCategory == category,
+                        onSelected: (_) =>
+                            setState(() => _selectedCategory = category),
+                      ),
+                    ),
                 ],
               ),
             ),
           ),
           const SizedBox(height: AppSpacing.standard),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                '${reports.length} $reportCountLabel',
+                style: theme.textTheme.labelLarge,
+              ),
+              Text(
+                'Sample data',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.small),
+          if (reports.isEmpty)
+            _NoReportsFound(onClear: _clearFilters)
+          else
+            for (final report in reports) ...[
+              _CitizenReportCard(
+                report: report,
+                onTap: () => widget.onOpenReport(report),
+              ),
+              const SizedBox(height: AppSpacing.medium),
+            ],
           Text(
-            'Sample reports shown for preview only.',
+            'Report history is sample content for this frontend demo.',
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _CitizenReportCard extends StatelessWidget {
+  const _CitizenReportCard({
+    required this.report,
+    required this.onTap,
+  });
+
+  final TrafficSignalReport report;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
+    return Card(
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.standard),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _ReportPhotoThumbnail(report: report),
+              const SizedBox(width: AppSpacing.standard),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Wrap(
+                      spacing: AppSpacing.small,
+                      runSpacing: AppSpacing.xSmall,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(
+                          report.reportId,
+                          style: theme.textTheme.labelLarge,
+                        ),
+                        _ReportStatusBadge(status: report.status),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.small),
+                    Text(
+                      report.faultType,
+                      style: theme.textTheme.titleMedium,
+                    ),
+                    const SizedBox(height: AppSpacing.xSmall),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(
+                          Icons.location_on_outlined,
+                          size: 18,
+                          color: colors.onSurfaceVariant,
+                        ),
+                        const SizedBox(width: AppSpacing.xSmall),
+                        Expanded(
+                          child: Text(
+                            report.junctionName,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: colors.onSurfaceVariant,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.xSmall),
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.calendar_today_outlined,
+                          size: 16,
+                          color: colors.onSurfaceVariant,
+                        ),
+                        const SizedBox(width: AppSpacing.xSmall),
+                        Text(
+                          report.dateLabel,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: colors.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: AppSpacing.xSmall),
+              Icon(Icons.chevron_right_rounded, color: colors.primary),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ReportPhotoThumbnail extends StatelessWidget {
+  const _ReportPhotoThumbnail({required this.report});
+
+  final TrafficSignalReport report;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final icon = switch (report.faultType) {
+      'Light is out' => Icons.lightbulb_outline_rounded,
+      'Damaged signal' => Icons.construction_rounded,
+      'Incorrect timing' => Icons.timer_outlined,
+      _ => Icons.traffic_rounded,
+    };
+
+    return Semantics(
+      image: true,
+      label: report.photoCaption,
+      child: SizedBox(
+        width: 84,
+        height: 92,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(14),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      colors.primaryContainer,
+                      colors.secondaryContainer,
+                    ],
+                  ),
+                ),
+              ),
+              Positioned(
+                left: -12,
+                right: -12,
+                bottom: 0,
+                height: 25,
+                child: ColoredBox(
+                  color: colors.onSurface.withValues(alpha: 0.62),
+                ),
+              ),
+              Center(
+                child: Icon(
+                  icon,
+                  size: 44,
+                  color: colors.onPrimaryContainer,
+                ),
+              ),
+              Positioned(
+                left: 3,
+                right: 3,
+                bottom: 4,
+                child: Text(
+                  'SAMPLE PHOTO',
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.4,
+                      ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ReportStatusBadge extends StatelessWidget {
+  const _ReportStatusBadge({required this.status});
+
+  final SignalReportStatus status;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final statusColor = switch (status) {
+      SignalReportStatus.submitted => colors.primary,
+      SignalReportStatus.underReview => colors.tertiary,
+      SignalReportStatus.teamAssigned => colors.secondary,
+      SignalReportStatus.resolved => AppColors.successFor(theme),
+    };
+    final icon = switch (status) {
+      SignalReportStatus.submitted => Icons.mark_email_unread_outlined,
+      SignalReportStatus.underReview => Icons.hourglass_top_rounded,
+      SignalReportStatus.teamAssigned => Icons.engineering_rounded,
+      SignalReportStatus.resolved => Icons.check_circle_outline_rounded,
+    };
+
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.small,
+        vertical: AppSpacing.xSmall,
+      ),
+      decoration: BoxDecoration(
+        color: statusColor.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(30),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 14, color: statusColor),
+          const SizedBox(width: AppSpacing.xSmall),
+          Text(
+            status.label,
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: statusColor,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _NoReportsFound extends StatelessWidget {
+  const _NoReportsFound({required this.onClear});
+
+  final VoidCallback onClear;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.large),
+        child: Column(
+          children: [
+            Icon(
+              Icons.search_off_rounded,
+              size: 36,
+              color: colors.onSurfaceVariant,
+            ),
+            const SizedBox(height: AppSpacing.small),
+            Text('No reports found', style: theme.textTheme.titleMedium),
+            const SizedBox(height: AppSpacing.xSmall),
+            Text(
+              'Try another search or category.',
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: colors.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.small),
+            TextButton(
+              onPressed: onClear,
+              child: const Text('Clear filters'),
+            ),
+          ],
+        ),
       ),
     );
   }

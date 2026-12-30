@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../dummy_data/signal_sync_data.dart';
+import '../models/traffic_signal_report.dart';
 import '../utils/responsive.dart';
 import 'citizen_dashboard_screen.dart';
 
@@ -48,33 +50,41 @@ class _SignalSyncShellState extends State<SignalSyncShell> {
   }
 
   void _showTrackingPreview() {
+    _showReportPreview(SignalSyncData.trafficSignalReports.first);
+  }
+
+  void _showReportPreview(TrafficSignalReport report) {
+    final isAssigned = report.status == SignalReportStatus.teamAssigned;
+
     showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
         icon: const Icon(Icons.track_changes_rounded),
-        title: const Text('Report SS-2048'),
-        content: const Column(
+        title: Text('Report ${report.reportId}'),
+        content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Signal not changing · Main Street & 4th Avenue'),
-            SizedBox(height: 16),
-            ListTile(
+            Text('${report.faultType} · ${report.junctionName}'),
+            const SizedBox(height: 16),
+            const ListTile(
               contentPadding: EdgeInsets.zero,
               leading: Icon(Icons.check_circle_rounded),
               title: Text('Report received'),
-              subtitle: Text('Today · 9:20 AM'),
+              subtitle: Text('Sample update'),
             ),
             ListTile(
               contentPadding: EdgeInsets.zero,
               leading: Icon(Icons.engineering_rounded),
-              title: Text('Maintenance team assigned'),
-              subtitle: Text('Today · 9:45 AM'),
+              title: Text(report.status.label),
+              subtitle: Text(report.dateLabel),
             ),
             ListTile(
               contentPadding: EdgeInsets.zero,
               leading: Icon(Icons.radio_button_unchecked_rounded),
-              title: Text('Repair in progress'),
+              title: Text(
+                isAssigned ? 'Repair in progress' : 'Status update',
+              ),
             ),
           ],
         ),
@@ -97,7 +107,7 @@ class _SignalSyncShellState extends State<SignalSyncShell> {
         onSeeAllReports: () => _selectPage(1),
         onShowNotifications: () => _selectPage(2),
       ),
-      CitizenReportsScreen(onTrackReport: _showTrackingPreview),
+      CitizenReportsScreen(onOpenReport: _showReportPreview),
       const CitizenNotificationsScreen(),
       CitizenProfileScreen(onOpenSettings: widget.onOpenSettings),
     ];

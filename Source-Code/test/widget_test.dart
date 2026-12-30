@@ -259,6 +259,52 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('My reports'), findsOneWidget);
     expect(find.text('SS-2048'), findsOneWidget);
+    expect(find.text('Team assigned'), findsOneWidget);
+    expect(find.text('SAMPLE PHOTO'), findsNWidgets(6));
+    expect(find.byKey(const ValueKey('reports-search')), findsOneWidget);
+    expect(find.text('6 reports'), findsOneWidget);
+
+    await tester.tap(find.text('SS-2048'));
+    await tester.pumpAndSettle();
+    expect(find.text('Report SS-2048'), findsOneWidget);
+    await tester.tap(find.text('Close'));
+    await tester.pumpAndSettle();
+
+    final categoryFilters = find.byKey(
+      const ValueKey('reports-category-filters'),
+    );
+    final lightOutFilter = find.descendant(
+      of: categoryFilters,
+      matching: find.text('Light is out'),
+    );
+    await tester.ensureVisible(lightOutFilter);
+    await tester.tap(lightOutFilter);
+    await tester.pumpAndSettle();
+    expect(find.text('SS-2039'), findsOneWidget);
+    expect(find.text('SS-2048'), findsNothing);
+
+    final allFilter = find.descendant(
+      of: categoryFilters,
+      matching: find.text('All'),
+    );
+    await tester.ensureVisible(allFilter);
+    await tester.tap(allFilter);
+    await tester.pumpAndSettle();
+    final searchField = find.byKey(const ValueKey('reports-search'));
+    await tester.ensureVisible(searchField);
+    await tester.enterText(searchField, 'Oak Street');
+    await tester.pumpAndSettle();
+    expect(find.text('SS-2041'), findsOneWidget);
+    expect(find.text('SS-2022'), findsOneWidget);
+    expect(find.text('SS-2048'), findsNothing);
+
+    await tester.enterText(searchField, 'no matching report');
+    await tester.pumpAndSettle();
+    expect(find.text('No reports found'), findsOneWidget);
+    await tester.ensureVisible(find.text('Clear filters'));
+    await tester.tap(find.text('Clear filters'));
+    await tester.pumpAndSettle();
+    expect(find.text('6 reports'), findsOneWidget);
 
     await tester.tap(find.text('Notifications'));
     await tester.pumpAndSettle();

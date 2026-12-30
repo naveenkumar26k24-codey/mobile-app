@@ -255,6 +255,26 @@ void main() {
     expect(find.text('Report Traffic Signal'), findsOneWidget);
     expect(find.text('Track a report'), findsOneWidget);
 
+    await tester.ensureVisible(find.text('Track Report'));
+    await tester.tap(find.text('Track Report'));
+    await tester.pumpAndSettle();
+    expect(find.text('Report tracking'), findsOneWidget);
+    expect(find.text('Main Street & 4th Avenue'), findsOneWidget);
+    expect(find.text('Submitted'), findsOneWidget);
+    expect(find.text('Under review'), findsOneWidget);
+    expect(find.text('Verified'), findsOneWidget);
+    expect(find.text('Assigned'), findsOneWidget);
+    expect(find.text('In progress'), findsOneWidget);
+    expect(find.text('Resolved'), findsOneWidget);
+    expect(find.text('Dec 30, 2026 · 9:20 AM'), findsOneWidget);
+    expect(find.text('Dec 30, 2026 · 10:24 AM'), findsOneWidget);
+    expect(
+      find.text('A maintenance team has been assigned to this junction.'),
+      findsOneWidget,
+    );
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
     await tester.tap(find.text('My Reports'));
     await tester.pumpAndSettle();
     expect(find.text('My reports'), findsOneWidget);
@@ -264,10 +284,14 @@ void main() {
     expect(find.byKey(const ValueKey('reports-search')), findsOneWidget);
     expect(find.text('6 reports'), findsOneWidget);
 
+    await tester.ensureVisible(find.text('SS-2048'));
     await tester.tap(find.text('SS-2048'));
     await tester.pumpAndSettle();
-    expect(find.text('Report SS-2048'), findsOneWidget);
-    await tester.tap(find.text('Close'));
+    expect(find.text('Report tracking'), findsOneWidget);
+    expect(find.text('SS-2048'), findsOneWidget);
+    expect(find.text('Team assigned'), findsOneWidget);
+    expect(find.text('Repair work has not started yet.'), findsOneWidget);
+    await tester.pageBack();
     await tester.pumpAndSettle();
 
     final categoryFilters = find.byKey(

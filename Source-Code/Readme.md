@@ -41,6 +41,7 @@ lib/
   models/
     activity_item.dart
     device_info.dart
+    report_tracking_milestone.dart
     signal_location.dart
     signal_sync_role.dart
     traffic_signal_report.dart
@@ -55,6 +56,7 @@ lib/
     devices_screen.dart
     location_selection_screen.dart
     onboarding_screen.dart
+    report_tracking_screen.dart
     role_login_screen.dart
     role_selection_screen.dart
     settings_screen.dart
@@ -94,7 +96,8 @@ test/
 - `routes/` centralizes route names and route-to-screen construction.
 - `themes/` defines the Material 3 light/dark palette, status colors, and spacing tokens.
 - `utils/` holds shared layout helpers, including Android window-size behavior.
-- `test/` contains widget tests for navigation, report filters, and responsive layouts.
+- `test/` contains widget tests for navigation, report tracking, report filters,
+  and responsive layouts.
 
 The app starts at `/` (`AppRoutes.splash`), which automatically opens
 `/welcome`. The welcome screen links to the illustrated `/onboarding` flow and `/login` role
@@ -104,13 +107,15 @@ role-specific login screen (`/login/citizen`, `/login/traffic-authority`, or
 validates a frontend-only registration form and shows a demo success dialog.
 Completing or skipping onboarding opens
 `AppRoutes.home` (`/home`), where the citizen dashboard offers reporting and
-tracking previews alongside My Reports, Notifications, and Profile tabs. The
+report tracking alongside My Reports, Notifications, and Profile tabs. The
 dashboard opens `/report-traffic-signal` for a validated report form with local
 photo selection, image previews, replace/remove controls, and a simulated
 camera capture/preview flow. Its map location chooser uses sample junction and
 coordinate data without requesting device GPS. Submitting only
 shows a confirmation preview; no report or photo is uploaded or saved to an
 account. My Reports searches the local sample reports and filters by fault type.
+The dashboard tracking action and report cards open a responsive sample
+timeline with report details, milestone dates, remarks, and pending steps.
 Direct named routes are also
 available for `/overview`, `/devices`, `/activity`, and `/settings`.
 

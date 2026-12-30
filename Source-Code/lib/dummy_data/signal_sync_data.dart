@@ -1,9 +1,49 @@
 import '../models/activity_item.dart';
 import '../models/device_info.dart';
+import '../models/report_tracking_milestone.dart';
 import '../models/signal_location.dart';
 import '../models/traffic_signal_report.dart';
 
 abstract final class SignalSyncData {
+  static const reportTrackingMilestones = <ReportTrackingMilestone>[
+    ReportTrackingMilestone(
+      stage: ReportTrackingStage.submitted,
+      dateLabel: 'Dec 30, 2026 · 9:20 AM',
+      remarks: 'Your report was received and added to the review queue.',
+      pendingRemarks: 'The report has not been submitted yet.',
+    ),
+    ReportTrackingMilestone(
+      stage: ReportTrackingStage.underReview,
+      dateLabel: 'Dec 30, 2026 · 9:42 AM',
+      remarks: 'A traffic authority member is checking the report details.',
+      pendingRemarks: 'Waiting for the initial report review.',
+    ),
+    ReportTrackingMilestone(
+      stage: ReportTrackingStage.verified,
+      dateLabel: 'Dec 30, 2026 · 10:05 AM',
+      remarks: 'The signal fault and junction details were verified.',
+      pendingRemarks: 'The report must be reviewed before it can be verified.',
+    ),
+    ReportTrackingMilestone(
+      stage: ReportTrackingStage.assigned,
+      dateLabel: 'Dec 30, 2026 · 10:24 AM',
+      remarks: 'A maintenance team has been assigned to this junction.',
+      pendingRemarks: 'A maintenance team will be assigned after verification.',
+    ),
+    ReportTrackingMilestone(
+      stage: ReportTrackingStage.inProgress,
+      dateLabel: 'Dec 30, 2026 · 11:10 AM',
+      remarks: 'The maintenance team has started inspecting the signal.',
+      pendingRemarks: 'Repair work has not started yet.',
+    ),
+    ReportTrackingMilestone(
+      stage: ReportTrackingStage.resolved,
+      dateLabel: 'Dec 30, 2026 · 12:35 PM',
+      remarks: 'The signal was tested and confirmed to be working.',
+      pendingRemarks: 'Resolution follows repairs and final safety checks.',
+    ),
+  ];
+
   static const trafficSignalReports = <TrafficSignalReport>[
     TrafficSignalReport(
       reportId: 'SS-2048',

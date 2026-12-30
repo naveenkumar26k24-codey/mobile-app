@@ -4,6 +4,7 @@ import '../dummy_data/signal_sync_data.dart';
 import '../models/traffic_signal_report.dart';
 import '../utils/responsive.dart';
 import 'citizen_dashboard_screen.dart';
+import 'report_tracking_screen.dart';
 
 class SignalSyncShell extends StatefulWidget {
   const SignalSyncShell({
@@ -49,51 +50,14 @@ class _SignalSyncShellState extends State<SignalSyncShell> {
     setState(() => _selectedIndex = index);
   }
 
-  void _showTrackingPreview() {
-    _showReportPreview(SignalSyncData.trafficSignalReports.first);
+  void _openDefaultReportTracking() {
+    _openReportTracking(SignalSyncData.trafficSignalReports.first);
   }
 
-  void _showReportPreview(TrafficSignalReport report) {
-    final isAssigned = report.status == SignalReportStatus.teamAssigned;
-
-    showDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
-        icon: const Icon(Icons.track_changes_rounded),
-        title: Text('Report ${report.reportId}'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('${report.faultType} · ${report.junctionName}'),
-            const SizedBox(height: 16),
-            const ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: Icon(Icons.check_circle_rounded),
-              title: Text('Report received'),
-              subtitle: Text('Sample update'),
-            ),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: Icon(Icons.engineering_rounded),
-              title: Text(report.status.label),
-              subtitle: Text(report.dateLabel),
-            ),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: Icon(Icons.radio_button_unchecked_rounded),
-              title: Text(
-                isAssigned ? 'Repair in progress' : 'Status update',
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Close'),
-          ),
-        ],
+  void _openReportTracking(TrafficSignalReport report) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (context) => ReportTrackingScreen(report: report),
       ),
     );
   }
@@ -103,11 +67,11 @@ class _SignalSyncShellState extends State<SignalSyncShell> {
     final pages = <Widget>[
       CitizenDashboardScreen(
         onReportTrafficSignal: widget.onReportTrafficSignal,
-        onTrackReport: _showTrackingPreview,
+        onTrackReport: _openDefaultReportTracking,
         onSeeAllReports: () => _selectPage(1),
         onShowNotifications: () => _selectPage(2),
       ),
-      CitizenReportsScreen(onOpenReport: _showReportPreview),
+      CitizenReportsScreen(onOpenReport: _openReportTracking),
       const CitizenNotificationsScreen(),
       CitizenProfileScreen(onOpenSettings: widget.onOpenSettings),
     ];

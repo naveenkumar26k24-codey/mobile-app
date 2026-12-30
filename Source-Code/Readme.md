@@ -56,6 +56,7 @@ lib/
     settings_screen.dart
     signal_sync_shell.dart
     splash_screen.dart
+    traffic_signal_report_screen.dart
     welcome_screen.dart
   themes/
     app_colors.dart
@@ -100,9 +101,10 @@ validates a frontend-only registration form and shows a demo success dialog.
 Completing or skipping onboarding opens
 `AppRoutes.home` (`/home`), where the citizen dashboard offers reporting and
 tracking previews alongside My Reports, Notifications, and Profile tabs. The
-dashboard uses sample report data only; it does not submit reports or connect to
-a backend. Direct named routes are also available for
-`/overview`, `/devices`, `/activity`, and `/settings`.
+dashboard opens `/report-traffic-signal` for a validated report form with local
+photo selection. Submitting only shows a confirmation preview; no report or
+photo is uploaded or saved to an account. Direct named routes are also
+available for `/overview`, `/devices`, `/activity`, and `/settings`.
 
 The onboarding and login screens are UI previews only; they do not submit reports
 or authenticate users. Login email/password validation is local to the form, and

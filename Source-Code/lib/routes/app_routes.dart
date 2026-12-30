@@ -11,6 +11,7 @@ import '../screens/role_selection_screen.dart';
 import '../screens/settings_screen.dart';
 import '../screens/signal_sync_shell.dart';
 import '../screens/splash_screen.dart';
+import '../screens/traffic_signal_report_screen.dart';
 import '../screens/welcome_screen.dart';
 
 abstract final class AppRoutes {
@@ -27,6 +28,7 @@ abstract final class AppRoutes {
   static const devices = '/devices';
   static const activity = '/activity';
   static const settings = '/settings';
+  static const trafficSignalReport = '/report-traffic-signal';
 
   static String loginForRole(SignalSyncRole role) => switch (role) {
         SignalSyncRole.citizen => citizenLogin,
@@ -62,6 +64,9 @@ abstract final class AppRoutes {
           AppRoutes.home => SignalSyncShell(
               onOpenSettings: () =>
                   Navigator.of(context).pushNamed(AppRoutes.settings),
+              onReportTrafficSignal: () =>
+                  Navigator.of(context)
+                      .pushNamed(AppRoutes.trafficSignalReport),
             ),
           AppRoutes.overview => DashboardScreen(
             onSeeAllActivity: () =>
@@ -73,6 +78,7 @@ abstract final class AppRoutes {
             themeMode: themeMode,
             onThemeModeChanged: onThemeModeChanged,
           ),
+          AppRoutes.trafficSignalReport => const TrafficSignalReportScreen(),
           _ => const _NotFoundScreen(),
         };
       },

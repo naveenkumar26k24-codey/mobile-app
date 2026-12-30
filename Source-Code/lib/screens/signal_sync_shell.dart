@@ -7,9 +7,11 @@ class SignalSyncShell extends StatefulWidget {
   const SignalSyncShell({
     super.key,
     required this.onOpenSettings,
+    required this.onReportTrafficSignal,
   });
 
   final VoidCallback onOpenSettings;
+  final VoidCallback onReportTrafficSignal;
 
   @override
   State<SignalSyncShell> createState() => _SignalSyncShellState();
@@ -43,25 +45,6 @@ class _SignalSyncShellState extends State<SignalSyncShell> {
 
   void _selectPage(int index) {
     setState(() => _selectedIndex = index);
-  }
-
-  void _showReportPreview() {
-    showDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
-        icon: const Icon(Icons.add_road_rounded),
-        title: const Text('Report a traffic signal'),
-        content: const Text(
-          'Report creation is a frontend preview. No report is submitted or sent.',
-        ),
-        actions: [
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Got it'),
-          ),
-        ],
-      ),
-    );
   }
 
   void _showTrackingPreview() {
@@ -109,7 +92,7 @@ class _SignalSyncShellState extends State<SignalSyncShell> {
   Widget build(BuildContext context) {
     final pages = <Widget>[
       CitizenDashboardScreen(
-        onReportTrafficSignal: _showReportPreview,
+        onReportTrafficSignal: widget.onReportTrafficSignal,
         onTrackReport: _showTrackingPreview,
         onSeeAllReports: () => _selectPage(1),
         onShowNotifications: () => _selectPage(2),

@@ -296,7 +296,7 @@ void main() {
     expect(find.text('Report Traffic Signal'), findsOneWidget);
   });
 
-  testWidgets('dashboard actions show frontend-only report previews',
+  testWidgets('signal report form validates and confirms locally',
       (tester) async {
     await tester.view.setPhysicalSize(const Size(390, 844));
     await tester.view.setDevicePixelRatio(1);
@@ -307,22 +307,54 @@ void main() {
 
     await tester.tap(find.text('Report Traffic Signal'));
     await tester.pumpAndSettle();
-    expect(find.text('Report a traffic signal'), findsOneWidget);
+
+    expect(find.text('Traffic signal report'), findsOneWidget);
+    expect(find.text('Junction name *'), findsOneWidget);
+    expect(find.text('Signal ID *'), findsOneWidget);
+    expect(find.text('Fault type *'), findsOneWidget);
+    expect(find.text('Description *'), findsOneWidget);
+    expect(find.text('Date of fault *'), findsOneWidget);
+    expect(find.text('Location *'), findsOneWidget);
+    expect(find.text('Add photo'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Submit report'));
+    await tester.tap(find.text('Submit report'));
+    await tester.pumpAndSettle();
+    expect(find.text('Enter a junction name.'), findsOneWidget);
+    expect(find.text('Enter a signal ID.'), findsOneWidget);
+    expect(find.text('Choose a fault type.'), findsOneWidget);
+    expect(find.text('Describe the signal fault.'), findsOneWidget);
+    expect(find.text('Enter a location.'), findsOneWidget);
+
+    final values = <String, String>{
+      'report-junction': 'Main Street and 4th Avenue',
+      'report-signal-id': 'SIG-1042',
+      'report-description':
+          'The northbound light stays red after the cross street clears.',
+      'report-location': 'Main Street and 4th Avenue, Springfield',
+    };
+    for (final entry in values.entries) {
+      final field = find.byKey(ValueKey(entry.key));
+      await tester.ensureVisible(field);
+      await tester.enterText(field, entry.value);
+    }
+
+    await tester.ensureVisible(find.byKey(const ValueKey('report-fault-type')));
+    await tester.tap(find.byKey(const ValueKey('report-fault-type')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Signal not changing').last);
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Submit report'));
+    await tester.tap(find.text('Submit report'));
+    await tester.pumpAndSettle();
+    expect(find.text('Report ready for review'), findsOneWidget);
     expect(
       find.text(
-        'Report creation is a frontend preview. No report is submitted or sent.',
+        'Your signal not changing report for Main Street and 4th Avenue passed the form checks. This frontend demo does not send the report or upload photos.',
       ),
       findsOneWidget,
     );
-    await tester.tap(find.text('Got it'));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text('Track Report'));
-    await tester.pumpAndSettle();
-    expect(find.text('Report SS-2048'), findsOneWidget);
-    expect(find.text('Repair in progress'), findsOneWidget);
-    await tester.tap(find.text('Close'));
-    await tester.pumpAndSettle();
   });
 
   testWidgets('named routes build the requested screen', (tester) async {

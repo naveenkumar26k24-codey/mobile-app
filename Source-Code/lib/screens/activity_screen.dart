@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../models/mock_data.dart';
+import '../dummy_data/signal_sync_data.dart';
+import '../widgets/activity_list_tile.dart';
 import '../widgets/page_frame.dart';
 
 class ActivityScreen extends StatelessWidget {
@@ -19,34 +20,14 @@ class ActivityScreen extends StatelessWidget {
             subtitle: 'A little history of what your devices have been up to.',
           ),
           const SizedBox(height: 24),
-          for (var i = 0; i < MockData.activities.length; i++) ...[
+          for (var i = 0; i < SignalSyncData.activities.length; i++) ...[
             if (i > 0) const SizedBox(height: 12),
-            _TimelineEntry(item: MockData.activities[i]),
+            ActivityListTile(
+              item: SignalSyncData.activities[i],
+              showFullTime: true,
+            ),
           ],
         ],
-      ),
-    );
-  }
-}
-
-class _TimelineEntry extends StatelessWidget {
-  const _TimelineEntry({required this.item});
-
-  final ActivityItem item;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Card(
-      child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
-        leading: CircleAvatar(
-          backgroundColor: colors.secondaryContainer,
-          child: Icon(item.icon, color: colors.onSecondaryContainer),
-        ),
-        title: Text(item.title),
-        subtitle: Text('${item.detail}\n${item.fullTime}'),
-        isThreeLine: true,
       ),
     );
   }

@@ -25,23 +25,50 @@ locally because Flutter SDK and platform-version details vary by machine.
 lib/
   app.dart
   main.dart
+  dummy_data/
+    signal_sync_data.dart
   models/
-    mock_data.dart
+    activity_item.dart
+    device_info.dart
+  routes/
+    app_routes.dart
   screens/
     activity_screen.dart
     dashboard_screen.dart
     devices_screen.dart
     settings_screen.dart
     signal_sync_shell.dart
-  theme/
+  themes/
     app_theme.dart
   utils/
     responsive.dart
   widgets/
+    activity_list_tile.dart
+    device_list_tile.dart
+    info_tip_card.dart
+    metric_card.dart
     page_frame.dart
+    sync_status_card.dart
 test/
   widget_test.dart
 ```
+
+### Folder responsibilities
+
+- `screens/` contains complete pages and the adaptive app shell.
+- `widgets/` contains reusable UI pieces shared across screens, such as tiles,
+  status cards, section headers, and page layout.
+- `models/` defines typed frontend data shapes and enums without storing sample
+  collections.
+- `dummy_data/` contains local in-memory sample records for the UI. Replace these
+  sources with a repository/API later if the app gains a backend.
+- `routes/` centralizes route names and route-to-screen construction.
+- `themes/` defines the app's Material 3 light and dark themes.
+- `utils/` holds shared layout helpers, including Android window-size behavior.
+- `test/` contains widget tests for navigation and responsive layouts.
+
+The app's standard entry is `AppRoutes.home`; direct named routes are also
+available for `/overview`, `/devices`, `/activity`, and `/settings`.
 
 ## Responsiveness
 

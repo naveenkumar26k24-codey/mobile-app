@@ -1,57 +1,28 @@
-import 'package:flutter/material.dart';
+import '../models/activity_item.dart';
+import '../models/device_info.dart';
 
-class DeviceInfo {
-  const DeviceInfo({
-    required this.icon,
-    required this.name,
-    required this.detail,
-    required this.status,
-  });
-
-  final IconData icon;
-  final String name;
-  final String detail;
-  final String status;
-}
-
-class ActivityItem {
-  const ActivityItem({
-    required this.icon,
-    required this.title,
-    required this.detail,
-    required this.shortTime,
-    required this.fullTime,
-  });
-
-  final IconData icon;
-  final String title;
-  final String detail;
-  final String shortTime;
-  final String fullTime;
-}
-
-abstract final class MockData {
+abstract final class SignalSyncData {
   static const devices = <DeviceInfo>[
     DeviceInfo(
-      icon: Icons.phone_android_rounded,
+      kind: DeviceKind.phone,
       name: 'Alex’s phone',
       detail: 'Synced just now · Android',
       status: 'Up to date',
     ),
     DeviceInfo(
-      icon: Icons.laptop_mac_rounded,
+      kind: DeviceKind.laptop,
       name: 'Work laptop',
       detail: 'Synced 2 minutes ago · Windows',
       status: 'Up to date',
     ),
     DeviceInfo(
-      icon: Icons.tablet_android_rounded,
+      kind: DeviceKind.tablet,
       name: 'Living room tablet',
       detail: 'Synced 18 minutes ago · Android',
       status: 'Up to date',
     ),
     DeviceInfo(
-      icon: Icons.desktop_windows_rounded,
+      kind: DeviceKind.desktop,
       name: 'Home desktop',
       detail: 'Synced 1 hour ago · Windows',
       status: 'Up to date',
@@ -60,28 +31,28 @@ abstract final class MockData {
 
   static const activities = <ActivityItem>[
     ActivityItem(
-      icon: Icons.photo_library_outlined,
+      kind: ActivityKind.photos,
       title: 'Photos synced',
       detail: 'Phone · 24 items',
       shortTime: '2m ago',
       fullTime: 'Today · 9:42 AM',
     ),
     ActivityItem(
-      icon: Icons.folder_open_outlined,
+      kind: ActivityKind.files,
       title: 'Project files updated',
       detail: 'Laptop · 3 files',
       shortTime: '18m ago',
       fullTime: 'Today · 9:26 AM',
     ),
     ActivityItem(
-      icon: Icons.backup_outlined,
+      kind: ActivityKind.backup,
       title: 'Daily backup complete',
       detail: 'Cloud drive · 1.2 GB',
       shortTime: 'Yesterday',
       fullTime: 'Yesterday · 8:00 PM',
     ),
     ActivityItem(
-      icon: Icons.devices_outlined,
+      kind: ActivityKind.device,
       title: 'New device connected',
       detail: 'Living room tablet joined your devices',
       shortTime: 'Yesterday',

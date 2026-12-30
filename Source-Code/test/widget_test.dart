@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:signal_sync/app.dart';
+import 'package:signal_sync/routes/app_routes.dart';
 
 void main() {
   testWidgets('compact Android layout uses bottom navigation bar',
@@ -55,5 +56,20 @@ void main() {
 
     final materialApp = tester.widget<MaterialApp>(find.byType(MaterialApp));
     expect(materialApp.themeMode, ThemeMode.dark);
+  });
+
+  testWidgets('named routes build the requested screen', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        initialRoute: AppRoutes.devices,
+        onGenerateRoute: (settings) => AppRoutes.onGenerateRoute(
+          settings: settings,
+          themeMode: ThemeMode.system,
+          onThemeModeChanged: (_) {},
+        ),
+      ),
+    );
+
+    expect(find.text('Your devices'), findsOneWidget);
   });
 }

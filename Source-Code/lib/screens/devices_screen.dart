@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../models/mock_data.dart';
+import '../dummy_data/signal_sync_data.dart';
 import '../utils/responsive.dart';
+import '../widgets/device_list_tile.dart';
 import '../widgets/page_frame.dart';
 
 class DevicesScreen extends StatelessWidget {
@@ -27,9 +28,9 @@ class DevicesScreen extends StatelessWidget {
               if (columns == 1)
                 Column(
                   children: [
-                    for (var i = 0; i < MockData.devices.length; i++) ...[
+                    for (var i = 0; i < SignalSyncData.devices.length; i++) ...[
                       if (i > 0) const SizedBox(height: 12),
-                      _DeviceTile(device: MockData.devices[i]),
+                      DeviceListTile(device: SignalSyncData.devices[i]),
                     ],
                   ],
                 )
@@ -37,7 +38,7 @@ class DevicesScreen extends StatelessWidget {
                 GridView.builder(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
-                  itemCount: MockData.devices.length,
+                  itemCount: SignalSyncData.devices.length,
                   gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: columns,
                     crossAxisSpacing: 14,
@@ -45,50 +46,12 @@ class DevicesScreen extends StatelessWidget {
                     mainAxisExtent: 92,
                   ),
                   itemBuilder: (context, index) =>
-                      _DeviceTile(device: MockData.devices[index]),
+                      DeviceListTile(device: SignalSyncData.devices[index]),
                 ),
             ],
           ),
         );
       },
-    );
-  }
-}
-
-class _DeviceTile extends StatelessWidget {
-  const _DeviceTile({required this.device});
-
-  final DeviceInfo device;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Card(
-      child: Center(
-        child: ListTile(
-          contentPadding:
-              const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
-          leading: Icon(
-            device.icon,
-            size: 26,
-            color: theme.colorScheme.primary,
-          ),
-          title: Text(device.name),
-          subtitle: Text(device.detail),
-          trailing: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(
-                Icons.check_circle_rounded,
-                color: Color(0xFF16876B),
-                size: 20,
-              ),
-              const SizedBox(height: 4),
-              Text(device.status, style: theme.textTheme.labelSmall),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

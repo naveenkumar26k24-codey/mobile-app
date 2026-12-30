@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import 'screens/signal_sync_shell.dart';
-import 'theme/app_theme.dart';
+import 'routes/app_routes.dart';
+import 'themes/app_theme.dart';
 
 class SignalSyncApp extends StatefulWidget {
   const SignalSyncApp({super.key});
@@ -25,7 +25,9 @@ class _SignalSyncAppState extends State<SignalSyncApp> {
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
       themeMode: _themeMode,
-      home: SignalSyncShell(
+      initialRoute: AppRoutes.home,
+      onGenerateRoute: (settings) => AppRoutes.onGenerateRoute(
+        settings: settings,
         themeMode: _themeMode,
         onThemeModeChanged: _updateThemeMode,
       ),

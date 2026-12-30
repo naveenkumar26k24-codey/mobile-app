@@ -63,6 +63,7 @@ lib/
     maintenance_task_details_screen.dart
     onboarding_screen.dart
     report_tracking_screen.dart
+    repair_progress_update_screen.dart
     role_login_screen.dart
     role_selection_screen.dart
     settings_screen.dart
@@ -137,7 +138,10 @@ The Maintenance Team login provides a frontend-only preview of a dashboard with
 assigned tasks, repair status summaries, task lists, and bottom navigation,
 using local sample data only. Opening a task displays its report details,
 sample-photo preview, location, and authority remarks. The navigation button
-shows a demo dialog and does not launch a map application.
+shows a demo dialog and does not launch a map application. Task details also
+open a repair progress form with Assigned, In Progress, and Resolved choices,
+editable notes, a sample after-repair photo preview, and a confirmation dialog.
+Confirmations do not save task updates or upload images.
 Direct named routes are also
 available for `/overview`, `/devices`, `/activity`, and `/settings`.
 

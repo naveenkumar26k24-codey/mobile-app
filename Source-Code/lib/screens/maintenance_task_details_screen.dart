@@ -9,9 +9,11 @@ class MaintenanceTaskDetailsScreen extends StatelessWidget {
   const MaintenanceTaskDetailsScreen({
     super.key,
     required this.task,
+    required this.onUpdateProgress,
   });
 
   final MaintenanceTask task;
+  final ValueChanged<MaintenanceTask> onUpdateProgress;
 
   @override
   Widget build(BuildContext context) {
@@ -179,6 +181,12 @@ class MaintenanceTaskDetailsScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: AppSpacing.large),
+            OutlinedButton.icon(
+              onPressed: () => onUpdateProgress(task),
+              icon: const Icon(Icons.edit_note_rounded),
+              label: const Text('Update repair progress'),
+            ),
+            const SizedBox(height: AppSpacing.small),
             FilledButton.icon(
               onPressed: () => _showNavigationDemo(context),
               icon: const Icon(Icons.near_me_outlined),

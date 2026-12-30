@@ -407,6 +407,62 @@ void main() {
     await tester.tap(find.text('Got it'));
     await tester.pumpAndSettle();
     expect(find.text('Maintenance task'), findsOneWidget);
+
+    final updateProgressButton = find.text('Update repair progress');
+    await tester.ensureVisible(updateProgressButton);
+    await tester.tap(updateProgressButton);
+    await tester.pumpAndSettle();
+    expect(find.text('Update repair progress'), findsOneWidget);
+    expect(find.text('Repair status'), findsOneWidget);
+    final statusOptions = find.byKey(
+      const ValueKey('repair-progress-status'),
+    );
+    expect(
+      find.descendant(of: statusOptions, matching: find.text('Assigned')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: statusOptions, matching: find.text('In Progress')),
+      findsOneWidget,
+    );
+    final resolvedOption = find.descendant(
+      of: statusOptions,
+      matching: find.text('Resolved'),
+    );
+    await tester.ensureVisible(resolvedOption);
+    await tester.tap(resolvedOption);
+    await tester.pumpAndSettle();
+
+    final repairNotes = find.byKey(
+      const ValueKey('repair-progress-notes'),
+    );
+    await tester.ensureVisible(repairNotes);
+    await tester.enterText(repairNotes, 'Replaced lamp and tested all cycles.');
+    expect(find.text('After-repair photo preview'), findsOneWidget);
+    expect(
+      find.text('Sample preview only; photo capture and upload are not connected.'),
+      findsOneWidget,
+    );
+
+    final completeRepairButton = find.text('Complete repair');
+    await tester.ensureVisible(completeRepairButton);
+    await tester.tap(completeRepairButton);
+    await tester.pumpAndSettle();
+    expect(find.text('Confirm repair completion?'), findsOneWidget);
+    expect(
+      find.text('Repair notes: Replaced lamp and tested all cycles.'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('A sample after-repair photo preview is included.'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Confirm completion'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Demo repair update confirmed; no changes were saved.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('login validates fields and handles demo actions locally',

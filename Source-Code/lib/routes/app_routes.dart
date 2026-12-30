@@ -60,9 +60,9 @@ abstract final class AppRoutes {
             ),
           AppRoutes.citizenRegistration => const CitizenRegistrationScreen(),
           AppRoutes.home => SignalSyncShell(
-            themeMode: themeMode,
-            onThemeModeChanged: onThemeModeChanged,
-          ),
+              onOpenSettings: () =>
+                  Navigator.of(context).pushNamed(AppRoutes.settings),
+            ),
           AppRoutes.overview => DashboardScreen(
             onSeeAllActivity: () =>
                 Navigator.of(context).pushNamed(AppRoutes.activity),

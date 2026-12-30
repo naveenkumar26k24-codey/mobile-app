@@ -46,6 +46,7 @@ lib/
     app_routes.dart
   screens/
     activity_screen.dart
+    citizen_dashboard_screen.dart
     citizen_registration_screen.dart
     dashboard_screen.dart
     devices_screen.dart
@@ -97,7 +98,10 @@ role-specific login screen (`/login/citizen`, `/login/traffic-authority`, or
 `/login/maintenance-team`). Citizen login links to `/register/citizen`, which
 validates a frontend-only registration form and shows a demo success dialog.
 Completing or skipping onboarding opens
-`AppRoutes.home` (`/home`). Direct named routes are also available for
+`AppRoutes.home` (`/home`), where the citizen dashboard offers reporting and
+tracking previews alongside My Reports, Notifications, and Profile tabs. The
+dashboard uses sample report data only; it does not submit reports or connect to
+a backend. Direct named routes are also available for
 `/overview`, `/devices`, `/activity`, and `/settings`.
 
 The onboarding and login screens are UI previews only; they do not submit reports

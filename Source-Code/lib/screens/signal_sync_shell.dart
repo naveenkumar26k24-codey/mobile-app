@@ -1,20 +1,15 @@
 import 'package:flutter/material.dart';
 
 import '../utils/responsive.dart';
-import 'activity_screen.dart';
-import 'dashboard_screen.dart';
-import 'devices_screen.dart';
-import 'settings_screen.dart';
+import 'citizen_dashboard_screen.dart';
 
 class SignalSyncShell extends StatefulWidget {
   const SignalSyncShell({
     super.key,
-    required this.themeMode,
-    required this.onThemeModeChanged,
+    required this.onOpenSettings,
   });
 
-  final ThemeMode themeMode;
-  final ValueChanged<ThemeMode> onThemeModeChanged;
+  final VoidCallback onOpenSettings;
 
   @override
   State<SignalSyncShell> createState() => _SignalSyncShellState();
@@ -25,24 +20,24 @@ class _SignalSyncShellState extends State<SignalSyncShell> {
 
   static const _destinations = <NavigationDestination>[
     NavigationDestination(
-      icon: Icon(Icons.grid_view_outlined),
-      selectedIcon: Icon(Icons.grid_view_rounded),
-      label: 'Overview',
+      icon: Icon(Icons.home_outlined),
+      selectedIcon: Icon(Icons.home_rounded),
+      label: 'Home',
     ),
     NavigationDestination(
-      icon: Icon(Icons.devices_outlined),
-      selectedIcon: Icon(Icons.devices_rounded),
-      label: 'Devices',
+      icon: Icon(Icons.assignment_outlined),
+      selectedIcon: Icon(Icons.assignment_rounded),
+      label: 'My Reports',
     ),
     NavigationDestination(
-      icon: Icon(Icons.history_outlined),
-      selectedIcon: Icon(Icons.history_rounded),
-      label: 'Activity',
+      icon: Icon(Icons.notifications_none_rounded),
+      selectedIcon: Icon(Icons.notifications_rounded),
+      label: 'Notifications',
     ),
     NavigationDestination(
-      icon: Icon(Icons.tune_rounded),
-      selectedIcon: Icon(Icons.tune_rounded),
-      label: 'Settings',
+      icon: Icon(Icons.person_outline_rounded),
+      selectedIcon: Icon(Icons.person_rounded),
+      label: 'Profile',
     ),
   ];
 
@@ -50,16 +45,78 @@ class _SignalSyncShellState extends State<SignalSyncShell> {
     setState(() => _selectedIndex = index);
   }
 
+  void _showReportPreview() {
+    showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        icon: const Icon(Icons.add_road_rounded),
+        title: const Text('Report a traffic signal'),
+        content: const Text(
+          'Report creation is a frontend preview. No report is submitted or sent.',
+        ),
+        actions: [
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Got it'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showTrackingPreview() {
+    showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        icon: const Icon(Icons.track_changes_rounded),
+        title: const Text('Report SS-2048'),
+        content: const Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Signal not changing · Main Street & 4th Avenue'),
+            SizedBox(height: 16),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: Icon(Icons.check_circle_rounded),
+              title: Text('Report received'),
+              subtitle: Text('Today · 9:20 AM'),
+            ),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: Icon(Icons.engineering_rounded),
+              title: Text('Maintenance team assigned'),
+              subtitle: Text('Today · 9:45 AM'),
+            ),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: Icon(Icons.radio_button_unchecked_rounded),
+              title: Text('Repair in progress'),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Close'),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final pages = <Widget>[
-      DashboardScreen(onSeeAllActivity: () => _selectPage(2)),
-      const DevicesScreen(),
-      const ActivityScreen(),
-      SettingsScreen(
-        themeMode: widget.themeMode,
-        onThemeModeChanged: widget.onThemeModeChanged,
+      CitizenDashboardScreen(
+        onReportTrafficSignal: _showReportPreview,
+        onTrackReport: _showTrackingPreview,
+        onSeeAllReports: () => _selectPage(1),
+        onShowNotifications: () => _selectPage(2),
       ),
+      CitizenReportsScreen(onTrackReport: _showTrackingPreview),
+      const CitizenNotificationsScreen(),
+      CitizenProfileScreen(onOpenSettings: widget.onOpenSettings),
     ];
 
     return LayoutBuilder(

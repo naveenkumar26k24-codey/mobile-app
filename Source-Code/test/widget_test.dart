@@ -251,11 +251,35 @@ void main() {
 
     expect(find.byType(NavigationBar), findsOneWidget);
     expect(find.byType(NavigationRail), findsNothing);
-    expect(find.text('All systems in sync'), findsOneWidget);
+    expect(find.text('Good morning, Alex'), findsOneWidget);
+    expect(find.text('Report Traffic Signal'), findsOneWidget);
+    expect(find.text('Track a report'), findsOneWidget);
 
-    await tester.tap(find.text('Devices').last);
+    await tester.tap(find.text('My Reports'));
     await tester.pumpAndSettle();
-    expect(find.text('Your devices'), findsOneWidget);
+    expect(find.text('My reports'), findsOneWidget);
+    expect(find.text('SS-2048'), findsOneWidget);
+
+    await tester.tap(find.text('Notifications'));
+    await tester.pumpAndSettle();
+    expect(find.text('Notifications'), findsNWidgets(2));
+    expect(find.text('A team is on the way'), findsOneWidget);
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Profile'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Alex Morgan'), findsOneWidget);
+
+    await tester.tap(find.text('App preferences'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Dark'));
+    await tester.pumpAndSettle();
+    final materialApp = tester.widget<MaterialApp>(find.byType(MaterialApp));
+    expect(materialApp.themeMode, ThemeMode.dark);
   });
 
   testWidgets('medium and expanded layouts use a navigation rail',
@@ -269,9 +293,10 @@ void main() {
 
     expect(find.byType(NavigationRail), findsOneWidget);
     expect(find.byType(NavigationBar), findsNothing);
+    expect(find.text('Report Traffic Signal'), findsOneWidget);
   });
 
-  testWidgets('See all navigates to Activity and Settings toggles theme',
+  testWidgets('dashboard actions show frontend-only report previews',
       (tester) async {
     await tester.view.setPhysicalSize(const Size(390, 844));
     await tester.view.setDevicePixelRatio(1);
@@ -280,17 +305,24 @@ void main() {
 
     await _launchDashboard(tester);
 
-    await tester.tap(find.text('See all'));
+    await tester.tap(find.text('Report Traffic Signal'));
     await tester.pumpAndSettle();
-    expect(find.text('YOUR TIMELINE'), findsOneWidget);
+    expect(find.text('Report a traffic signal'), findsOneWidget);
+    expect(
+      find.text(
+        'Report creation is a frontend preview. No report is submitted or sent.',
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Got it'));
+    await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Settings').last);
+    await tester.tap(find.text('Track Report'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Dark'));
+    expect(find.text('Report SS-2048'), findsOneWidget);
+    expect(find.text('Repair in progress'), findsOneWidget);
+    await tester.tap(find.text('Close'));
     await tester.pumpAndSettle();
-
-    final materialApp = tester.widget<MaterialApp>(find.byType(MaterialApp));
-    expect(materialApp.themeMode, ThemeMode.dark);
   });
 
   testWidgets('named routes build the requested screen', (tester) async {

@@ -1,0 +1,59 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:signal_sync/app.dart';
+
+void main() {
+  testWidgets('compact Android layout uses bottom navigation bar',
+      (tester) async {
+    await tester.view.setPhysicalSize(const Size(390, 844));
+    await tester.view.setDevicePixelRatio(1);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const SignalSyncApp());
+
+    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.byType(NavigationRail), findsNothing);
+    expect(find.text('All systems in sync'), findsOneWidget);
+
+    await tester.tap(find.text('Devices').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Your devices'), findsOneWidget);
+  });
+
+  testWidgets('medium and expanded layouts use a navigation rail',
+      (tester) async {
+    await tester.view.setPhysicalSize(const Size(960, 800));
+    await tester.view.setDevicePixelRatio(1);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const SignalSyncApp());
+
+    expect(find.byType(NavigationRail), findsOneWidget);
+    expect(find.byType(NavigationBar), findsNothing);
+  });
+
+  testWidgets('See all navigates to Activity and Settings toggles theme',
+      (tester) async {
+    await tester.view.setPhysicalSize(const Size(390, 844));
+    await tester.view.setDevicePixelRatio(1);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const SignalSyncApp());
+
+    await tester.tap(find.text('See all'));
+    await tester.pumpAndSettle();
+    expect(find.text('YOUR TIMELINE'), findsOneWidget);
+
+    await tester.tap(find.text('Settings').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Dark'));
+    await tester.pumpAndSettle();
+
+    final materialApp = tester.widget<MaterialApp>(find.byType(MaterialApp));
+    expect(materialApp.themeMode, ThemeMode.dark);
+  });
+}
